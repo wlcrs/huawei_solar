@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Интелигентен товар"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Интервал на MPPT сканиране"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Минимален интервал на превключване"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC за възобновяване извън мрежата"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC за спиране извън мрежата"
+            },
+            "smartload_rated_power": {
+                "name": "Номинална мощност"
             },
             "storage_adjustment_deadband": {
                 "name": "Мъртва зона за регулиране на батерията"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Зареждане",
                     "fed_to_grid": "Подаване към мрежата"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Режим на управление",
+                "state": {
+                    "manual": "Ръчен",
+                    "automatic": "Автоматичен"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Режим извън мрежата",
+                "state": {
+                    "basic": "Основен режим",
+                    "battery": "Режим на батерия"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Неочаквано изключване: захранване от мрежата"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Минимален интервал на превключване"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Автоматично управление извън мрежата",
+                "state": {
+                    "off": "Изкл.",
+                    "on": "Вкл."
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Режим извън мрежата",
+                "state": {
+                    "basic": "Основен режим",
+                    "battery": "Режим на батерия"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC за възобновяване извън мрежата"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC за спиране извън мрежата"
+            },
+            "smartload_rated_power": {
+                "name": "Номинална мощност"
+            },
+            "smartload_switch_status": {
+                "name": "Състояние на превключвателя",
+                "state": {
+                    "off": "Изкл.",
+                    "on": "Вкл."
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Линейно напрежение на мрежата A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Извън мрежата"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Автоматично управление извън мрежата"
+            },
+            "smartload_switch": {
+                "name": "Превключвател"
             },
             "startup": {
                 "name": "Инвертор ВКЛ./ИЗКЛ."

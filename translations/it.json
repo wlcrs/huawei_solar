@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Carico intelligente"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "MPPT scan interval"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Intervallo minimo di commutazione"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC di ripresa fuori rete"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC di arresto fuori rete"
+            },
+            "smartload_rated_power": {
+                "name": "Potenza nominale"
             },
             "storage_adjustment_deadband": {
                 "name": "Banda morta di regolazione della batteria"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Carica",
                     "fed_to_grid": "Immetti in rete"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Modalità di controllo",
+                "state": {
+                    "manual": "Manuale",
+                    "automatic": "Automatica"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Modalità fuori rete",
+                "state": {
+                    "basic": "Modalità base",
+                    "battery": "Modalità batteria"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Arresto imprevisto: alimentazione dalla rete"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Intervallo minimo di commutazione"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Controllo automatico fuori rete",
+                "state": {
+                    "off": "Spento",
+                    "on": "Acceso"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Modalità fuori rete",
+                "state": {
+                    "basic": "Modalità base",
+                    "battery": "Modalità batteria"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC di ripresa fuori rete"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC di arresto fuori rete"
+            },
+            "smartload_rated_power": {
+                "name": "Potenza nominale"
+            },
+            "smartload_switch_status": {
+                "name": "Stato interruttore",
+                "state": {
+                    "off": "Spento",
+                    "on": "Acceso"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Tensione di rete concatenata A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Fuori rete"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Controllo automatico fuori rete"
+            },
+            "smartload_switch": {
+                "name": "Interruttore"
             },
             "startup": {
                 "name": "Inverter ACCESO/SPENTO"

@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Charge intelligente"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Intervalle d'analyse MPPT"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Intervalle minimal de commutation"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC de reprise hors réseau"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC d'arrêt hors réseau"
+            },
+            "smartload_rated_power": {
+                "name": "Puissance nominale"
             },
             "storage_adjustment_deadband": {
                 "name": "Bande morte d'ajustement de la batterie"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Charger",
                     "fed_to_grid": "Alimenté par le réseau"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Mode de contrôle",
+                "state": {
+                    "manual": "Manuel",
+                    "automatic": "Automatique"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Mode hors réseau",
+                "state": {
+                    "basic": "Mode de base",
+                    "battery": "Mode batterie"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Arrêt inattendu : alimentation par le réseau"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Intervalle minimal de commutation"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Contrôle automatique hors réseau",
+                "state": {
+                    "off": "Désactivé",
+                    "on": "Activé"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Mode hors réseau",
+                "state": {
+                    "basic": "Mode de base",
+                    "battery": "Mode batterie"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC de reprise hors réseau"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC d'arrêt hors réseau"
+            },
+            "smartload_rated_power": {
+                "name": "Puissance nominale"
+            },
+            "smartload_switch_status": {
+                "name": "État de l'interrupteur",
+                "state": {
+                    "off": "Arrêt",
+                    "on": "Marche"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Tension de ligne réseau A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Hors réseau"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Contrôle automatique hors réseau"
+            },
+            "smartload_switch": {
+                "name": "Interrupteur"
             },
             "startup": {
                 "name": "Marche/Arrêt de l'onduleur"

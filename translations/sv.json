@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Smart last"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Intervall för MPPT-skanning"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Minsta kopplingsintervall"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "Återupptagnings-SOC vid ö-drift"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "Stopp-SOC vid ö-drift"
+            },
+            "smartload_rated_power": {
+                "name": "Märkeffekt"
             },
             "storage_adjustment_deadband": {
                 "name": "Dödband för batterijustering"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Ladda",
                     "fed_to_grid": "Mata in till nätet"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Styrläge",
+                "state": {
+                    "manual": "Manuell",
+                    "automatic": "Automatisk"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Ö-driftsläge",
+                "state": {
+                    "basic": "Grundläge",
+                    "battery": "Batteriläge"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Oväntad avstängning: strömförsörjning från nätet"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Minsta kopplingsintervall"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Automatisk styrning vid ö-drift",
+                "state": {
+                    "off": "Av",
+                    "on": "På"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Ö-driftsläge",
+                "state": {
+                    "basic": "Grundläge",
+                    "battery": "Batteriläge"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "Återupptagnings-SOC vid ö-drift"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "Stopp-SOC vid ö-drift"
+            },
+            "smartload_rated_power": {
+                "name": "Märkeffekt"
+            },
+            "smartload_switch_status": {
+                "name": "Brytarstatus",
+                "state": {
+                    "off": "Av",
+                    "on": "På"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Nätets huvudspänning A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Ö-drift"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Automatisk styrning vid ö-drift"
+            },
+            "smartload_switch": {
+                "name": "Brytare"
             },
             "startup": {
                 "name": "Växelriktare PÅ/AV"

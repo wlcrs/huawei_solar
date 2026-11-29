@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Càrrega intel·ligent"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "MPPT scan interval"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Interval mínim de commutació"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SoC de represa fora de xarxa"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SoC d'aturada fora de xarxa"
+            },
+            "smartload_rated_power": {
+                "name": "Potència nominal"
             },
             "storage_adjustment_deadband": {
                 "name": "Banda morta d'ajust de la bateria"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Carregar",
                     "fed_to_grid": "Vertir a la xarxa"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Mode de control",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automàtic"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Mode fora de xarxa",
+                "state": {
+                    "basic": "Mode bàsic",
+                    "battery": "Mode bateria"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Apagada inesperada: subministrament des de la xarxa"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Interval mínim de commutació"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Control automàtic fora de xarxa",
+                "state": {
+                    "off": "Apagat",
+                    "on": "Engegat"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Mode fora de xarxa",
+                "state": {
+                    "basic": "Mode bàsic",
+                    "battery": "Mode bateria"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SoC de represa fora de xarxa"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SoC d'aturada fora de xarxa"
+            },
+            "smartload_rated_power": {
+                "name": "Potència nominal"
+            },
+            "smartload_switch_status": {
+                "name": "Estat de l'interruptor",
+                "state": {
+                    "off": "Apagat",
+                    "on": "Engegat"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Tensió de xarxa de línia A-B"
             },
@@ -1476,6 +1538,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Fora de xarxa"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Control automàtic fora de xarxa"
+            },
+            "smartload_switch": {
+                "name": "Interruptor"
             },
             "startup": {
                 "name": "Engegat/Apagat de l'inversor"

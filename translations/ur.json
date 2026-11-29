@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "سمارٹ لوڈ"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "MPPT scan interval"
+            },
+            "smartload_min_switching_interval": {
+                "name": "کم از کم سوئچنگ وقفہ"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "آف گرڈ دوبارہ شروع کرنے کا ایس او سی"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "آف گرڈ بند کرنے کا ایس او سی"
+            },
+            "smartload_rated_power": {
+                "name": "شرح شدہ طاقت"
             },
             "storage_adjustment_deadband": {
                 "name": "بیٹری ایڈجسٹمنٹ ڈیڈ بینڈ"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "چارج کریں",
                     "fed_to_grid": "گرڈ کو فیڈ"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "کنٹرول موڈ",
+                "state": {
+                    "manual": "دستی",
+                    "automatic": "خودکار"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "آف گرڈ موڈ",
+                "state": {
+                    "basic": "بنیادی موڈ",
+                    "battery": "بیٹری موڈ"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "غیر متوقع بندش: گرڈ سے بجلی کی فراہمی"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "کم از کم سوئچنگ وقفہ"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "آف گرڈ خودکار کنٹرول",
+                "state": {
+                    "off": "آف",
+                    "on": "آن"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "آف گرڈ موڈ",
+                "state": {
+                    "basic": "بنیادی موڈ",
+                    "battery": "بیٹری موڈ"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "آف گرڈ دوبارہ شروع کرنے کا ایس او سی"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "آف گرڈ بند کرنے کا ایس او سی"
+            },
+            "smartload_rated_power": {
+                "name": "شرح شدہ طاقت"
+            },
+            "smartload_switch_status": {
+                "name": "سوئچ کی حالت",
+                "state": {
+                    "off": "آف",
+                    "on": "آن"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "گرڈ A-B لائن وولٹیج"
             },
@@ -1475,6 +1537,12 @@
             },
             "smartguard_off_grid": {
                 "name": "آف گرڈ"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "آف گرڈ خودکار کنٹرول"
+            },
+            "smartload_switch": {
+                "name": "سوئچ"
             },
             "startup": {
                 "name": "انورٹر آن/آف"
