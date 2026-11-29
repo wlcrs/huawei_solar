@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Carga inteligente"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Intervalo de escaneo de MPPT"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Intervalo mínimo de conmutación"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SoC de reanudación fuera de red"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SoC de detención fuera de red"
+            },
+            "smartload_rated_power": {
+                "name": "Potencia nominal"
             },
             "storage_adjustment_deadband": {
                 "name": "Banda muerta de ajuste de la batería"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Cargar",
                     "fed_to_grid": "Vertir a la red"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Modo de control",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automático"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Modo fuera de red",
+                "state": {
+                    "basic": "Modo básico",
+                    "battery": "Modo batería"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Apagado inesperado: suministro eléctrico desde la red"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Intervalo mínimo de conmutación"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Control automático fuera de red",
+                "state": {
+                    "off": "Apagado",
+                    "on": "Encendido"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Modo fuera de red",
+                "state": {
+                    "basic": "Modo básico",
+                    "battery": "Modo batería"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SoC de reanudación fuera de red"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SoC de detención fuera de red"
+            },
+            "smartload_rated_power": {
+                "name": "Potencia nominal"
+            },
+            "smartload_switch_status": {
+                "name": "Estado del interruptor",
+                "state": {
+                    "off": "Apagado",
+                    "on": "Encendido"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Tensión de red de línea A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Fuera de red"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Control automático fuera de red"
+            },
+            "smartload_switch": {
+                "name": "Interruptor"
             },
             "startup": {
                 "name": "Encendido/Apagado del inversor"

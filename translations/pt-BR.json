@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Carga inteligente"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Intervalo de varredura MPPT"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Intervalo mínimo de comutação"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC de retomada fora da rede"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC de parada fora da rede"
+            },
+            "smartload_rated_power": {
+                "name": "Potência nominal"
             },
             "storage_adjustment_deadband": {
                 "name": "Banda morta de ajuste da bateria"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Carregar",
                     "fed_to_grid": "Injetar na rede"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Modo de controle",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automático"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Modo fora da rede",
+                "state": {
+                    "basic": "Modo básico",
+                    "battery": "Modo bateria"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Desligamento inesperado: fornecimento pela rede"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Intervalo mínimo de comutação"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Controle automático fora da rede",
+                "state": {
+                    "off": "Desligado",
+                    "on": "Ligado"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Modo fora da rede",
+                "state": {
+                    "basic": "Modo básico",
+                    "battery": "Modo bateria"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC de retomada fora da rede"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC de parada fora da rede"
+            },
+            "smartload_rated_power": {
+                "name": "Potência nominal"
+            },
+            "smartload_switch_status": {
+                "name": "Estado do interruptor",
+                "state": {
+                    "off": "Desligado",
+                    "on": "Ligado"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Tensão de linha da rede A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Fora da rede"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Controle automático fora da rede"
+            },
+            "smartload_switch": {
+                "name": "Interruptor"
             },
             "startup": {
                 "name": "Inversor LIGADO/DESLIGADO"

@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Intelligens terhelés"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "MPPT pásztázási időköz"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Minimális kapcsolási időköz"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "Szigetüzem újraindítási SOC"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "Szigetüzem leállítási SOC"
+            },
+            "smartload_rated_power": {
+                "name": "Névleges teljesítmény"
             },
             "storage_adjustment_deadband": {
                 "name": "Akkumulátorszabályozási holtsáv"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Töltés",
                     "fed_to_grid": "Betáplálás a hálózatba"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Vezérlési mód",
+                "state": {
+                    "manual": "Kézi",
+                    "automatic": "Automatikus"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Szigetüzemű mód",
+                "state": {
+                    "basic": "Alap mód",
+                    "battery": "Akkumulátor mód"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Váratlan leállás: hálózati tápellátás"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Minimális kapcsolási időköz"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Szigetüzem automatikus vezérlés",
+                "state": {
+                    "off": "Ki",
+                    "on": "Be"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Szigetüzemű mód",
+                "state": {
+                    "basic": "Alap mód",
+                    "battery": "Akkumulátor mód"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "Szigetüzem újraindítási SOC"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "Szigetüzem leállítási SOC"
+            },
+            "smartload_rated_power": {
+                "name": "Névleges teljesítmény"
+            },
+            "smartload_switch_status": {
+                "name": "Kapcsoló állapota",
+                "state": {
+                    "off": "Ki",
+                    "on": "Be"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Hálózat A-B vonali feszültsége"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Szigetüzem"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Szigetüzem automatikus vezérlés"
+            },
+            "smartload_switch": {
+                "name": "Kapcsoló"
             },
             "startup": {
                 "name": "Inverter BE/KI"

@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Умная нагрузка"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Интервал сканирования MPPT"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Минимальный интервал переключения"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC возобновления в автономном режиме"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC отключения в автономном режиме"
+            },
+            "smartload_rated_power": {
+                "name": "Номинальная мощность"
             },
             "storage_adjustment_deadband": {
                 "name": "Зона нечувствительности регулирования батареи"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Зарядка",
                     "fed_to_grid": "Отдача в сеть"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Режим управления",
+                "state": {
+                    "manual": "Ручной",
+                    "automatic": "Автоматический"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Режим автономной работы",
+                "state": {
+                    "basic": "Базовый режим",
+                    "battery": "Режим батареи"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Неожиданное отключение: питание от сети"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Минимальный интервал переключения"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Автоматическое управление в автономном режиме",
+                "state": {
+                    "off": "Выкл.",
+                    "on": "Вкл."
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Режим автономной работы",
+                "state": {
+                    "basic": "Базовый режим",
+                    "battery": "Режим батареи"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC возобновления в автономном режиме"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC отключения в автономном режиме"
+            },
+            "smartload_rated_power": {
+                "name": "Номинальная мощность"
+            },
+            "smartload_switch_status": {
+                "name": "Состояние выключателя",
+                "state": {
+                    "off": "Выкл.",
+                    "on": "Вкл."
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Линейное напряжение сети A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "Автономный режим"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Автоматическое управление в автономном режиме"
+            },
+            "smartload_switch": {
+                "name": "Выключатель"
             },
             "startup": {
                 "name": "Инвертор ВКЛ/ВЫКЛ"

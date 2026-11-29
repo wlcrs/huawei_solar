@@ -140,6 +140,9 @@
         "smartguard": {
             "name": "SmartGuard"
         },
+        "smartload": {
+            "name": "Sarcină inteligentă"
+        },
         "smartlogger": {
             "name": "SmartLogger"
         }
@@ -192,6 +195,18 @@
             },
             "mppt_scanning_interval": {
                 "name": "Interval scanare MPPT"
+            },
+            "smartload_min_switching_interval": {
+                "name": "Interval minim de comutare"
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC reluare în afara rețelei"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC oprire în afara rețelei"
+            },
+            "smartload_rated_power": {
+                "name": "Putere nominală"
             },
             "storage_adjustment_deadband": {
                 "name": "Bandă moartă ajustare baterie"
@@ -278,6 +293,20 @@
                 "state": {
                     "charge": "Încărcare",
                     "fed_to_grid": "Injectat în rețea"
+                }
+            },
+            "smartload_control_mode": {
+                "name": "Mod de control",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automat"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Mod în afara rețelei",
+                "state": {
+                    "basic": "Mod de bază",
+                    "battery": "Mod baterie"
                 }
             },
             "storage_capacity_control_mode": {
@@ -1222,6 +1251,39 @@
                     "unexpected_shutdown_grid_supply": "Oprire neașteptată: alimentare de la rețea"
                 }
             },
+            "smartload_min_switching_interval": {
+                "name": "Interval minim de comutare"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Control automat în afara rețelei",
+                "state": {
+                    "off": "Oprit",
+                    "on": "Pornit"
+                }
+            },
+            "smartload_off_grid_mode": {
+                "name": "Mod în afara rețelei",
+                "state": {
+                    "basic": "Mod de bază",
+                    "battery": "Mod baterie"
+                }
+            },
+            "smartload_off_grid_resume_soc": {
+                "name": "SOC reluare în afara rețelei"
+            },
+            "smartload_off_grid_stop_soc": {
+                "name": "SOC oprire în afara rețelei"
+            },
+            "smartload_rated_power": {
+                "name": "Putere nominală"
+            },
+            "smartload_switch_status": {
+                "name": "Stare comutator",
+                "state": {
+                    "off": "Oprit",
+                    "on": "Pornit"
+                }
+            },
             "smartlogger_a_b_line_voltage_of_grid": {
                 "name": "Tensiune de linie a rețelei A-B"
             },
@@ -1474,6 +1536,12 @@
             },
             "smartguard_off_grid": {
                 "name": "În afara rețelei"
+            },
+            "smartload_off_grid_auto_control": {
+                "name": "Control automat în afara rețelei"
+            },
+            "smartload_switch": {
+                "name": "Comutator"
             },
             "startup": {
                 "name": "Invertor PORNIT/OPRIT"
