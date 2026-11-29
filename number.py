@@ -1,6 +1,7 @@
 """Number entities for Huawei Solar."""
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from itertools import chain
 from typing import override
@@ -60,7 +61,9 @@ class HuaweiSolarNumberEntityDescription(
     """Huawei Solar Number Entity Description."""
 
     minimum_key: RegisterName | None = None
+    minimum_conversion_function: Callable[[float], float | None] | None = None
     maximum_key: RegisterName | None = None
+    maximum_conversion_function: Callable[[float], float | None] | None = None
 
     @property
     @override
@@ -311,6 +314,8 @@ SMART_AC_GUN_NUMBER_DESCRIPTIONS: tuple[HuaweiSolarNumberEntityDescription, ...]
         native_min_value=6.0,
         native_max_value=32.0,
         maximum_key=rn.CHARGER_CABLE_MAX_CURRENT,
+        # The cable current reads 0 while no cable is plugged in; fall back to native_max_value.
+        maximum_conversion_function=lambda value: value if value > 0 else None,
         native_step=0.1,
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         entity_category=EntityCategory.CONFIG,
@@ -626,6 +631,19 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
 
         self._attr_device_info = device_info
         self._attr_unique_id = f"{device.serial_number}_{description.key}"
+
+    def _get_limit_value(
+        self,
+        key: RegisterName,
+        conversion_fn: Callable[[float], float | None] | None,
+    ) -> float | None:
+        """Extract and optionally convert a dynamic min/max register value."""
+        register = self.coordinator.data.get(key)
+        value = register.value if register is not None else None
+        if value is not None and conversion_fn is not None:
+            value = conversion_fn(value)
+        return value
+
     @callback
     @override
     def _async_update_attrs(self) -> None:
@@ -639,18 +657,16 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
             ].value
 
             if self.entity_description.minimum_key:
-                min_register = self.coordinator.data.get(
-                    self.entity_description.minimum_key
+                self._minimum_value = self._get_limit_value(
+                    self.entity_description.minimum_key,
+                    self.entity_description.minimum_conversion_function,
                 )
-                if min_register is not None and min_register.value is not None:
-                    self._minimum_value = min_register.value
 
             if self.entity_description.maximum_key:
-                max_register = self.coordinator.data.get(
-                    self.entity_description.maximum_key
+                self._maximum_value = self._get_limit_value(
+                    self.entity_description.maximum_key,
+                    self.entity_description.maximum_conversion_function,
                 )
-                if max_register is not None and max_register.value is not None:
-                    self._maximum_value = max_register.value
 
             self._attr_available = True
         else:
