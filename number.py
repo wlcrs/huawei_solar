@@ -419,10 +419,7 @@ async def async_setup_entry(
                     ucs.device.serial_number,
                 )
 
-            if (
-                ucs.device.battery_type != rv.StorageProductModel.NONE
-                or has_inverter_battery
-            ):
+            if ucs.device.has_battery or has_inverter_battery:
                 slave_entities.extend(
                     HuaweiSolarNumberEntity(
                         ucs.configuration_update_coordinator,
