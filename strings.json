@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "The SmartGuard off-grid state is unknown, so it cannot be toggled; turn the switch on or off explicitly."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "Discharging to the grid and load requires a LUNA2000 battery controlled by an inverter that supports this mode."
+        },
         "unsupported_battery_type": {
             "message": "Unsupported battery type for device {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Device"
                 },
                 "periods": {
-                    "description": "One period per line. For Huawei LUNA2000 batteries: '[start time]-[end time]/[days effective]/[charge]', with 1=Monday, 7=Sunday (example: '12:00-14:00/1234567/-'). For LG RESU batteries: '[start time]-[end time]/[electricity price]' (example: 13:00-14:00/0.50)",
+                    "description": "One period per line. For Huawei LUNA2000 batteries: '[start time]-[end time]/[days effective]/[charge]', with 1=Monday, 7=Sunday (example: '12:00-14:00/1234567/-'). For LG RESU batteries: '[start time]-[end time]/[electricity price]' (example: 13:00-14:00/0.50). Use '2' instead of '+' or '-' to discharge to the grid and load when a supported inverter controls the LUNA2000 schedule (example: '22:00-06:00/1/2').",
                     "name": "Periods"
                 }
             },

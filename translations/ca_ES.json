@@ -1685,6 +1685,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "L'estat fora de xarxa de l'SmartGuard és desconegut, per la qual cosa no es pot commutar; activeu o desactiveu l'interruptor explícitament."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "Per descarregar la bateria cap a la xarxa i els consums, cal una LUNA2000 controlada per un inversor compatible amb aquest mode."
+        },
         "unsupported_battery_type": {
             "message": "Tipus de bateria no compatible per al dispositiu {device_id}."
         },
@@ -1849,7 +1852,7 @@
                     "name": "Bateria"
                 },
                 "periods": {
-                    "description": "Un període per línia. Per a bateries Huawei LUNA2000: '[hora inici]-[hora fi]/[dies efectius]/[càrrega]', amb 1=dilluns, 7=diumenge (exemple: '12:00-14:00/1234567/-'). Per a bateries LG RESU: '[hora inici]-[hora fi]/[preu de l'electricitat]' (exemple: 13:00-14:00/0.50)",
+                    "description": "Un període per línia. Per a bateries Huawei LUNA2000: '[hora inici]-[hora fi]/[dies efectius]/[càrrega]', amb 1=dilluns, 7=diumenge (exemple: '12:00-14:00/1234567/-'). Per a bateries LG RESU: '[hora inici]-[hora fi]/[preu de l'electricitat]' (exemple: 13:00-14:00/0.50). Si un inversor compatible controla la programació de la LUNA2000, utilitzeu '2' en lloc de '+' o '-' per alimentar els consums i injectar energia a la xarxa durant la descàrrega (exemple: '22:00-06:00/1/2').",
                     "name": "Períodes"
                 }
             },

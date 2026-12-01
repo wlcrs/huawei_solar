@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "SmartGuards ö-driftsläge är okänt och kan därför inte växlas; slå på eller av brytaren explicit."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "Urladdning till elnätet och förbrukarna kräver ett LUNA2000-batteri som styrs av en växelriktare med stöd för detta läge."
+        },
         "unsupported_battery_type": {
             "message": "Batterityp stöds inte för enhet {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Växelriktare"
                 },
                 "periods": {
-                    "description": "Lista med TOU-perioder",
+                    "description": "Lista med TOU-perioder. När en kompatibel växelriktare styr schemat för LUNA2000 kan du använda '2' i stället för '+' eller '-' för att ladda ur batteriet till elnätet och förbrukarna (till exempel '22:00-06:00/1/2').",
                     "name": "Perioder"
                 }
             },

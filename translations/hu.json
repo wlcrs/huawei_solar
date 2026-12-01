@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "A SmartGuard szigetüzemi állapota ismeretlen, ezért nem kapcsolható át; kapcsolja be vagy ki a kapcsolót kifejezetten."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "A hálózat és a fogyasztók felé történő kisütéshez olyan LUNA2000 akkumulátor szükséges, amelyet ezt az üzemmódot támogató inverter vezérel."
+        },
         "unsupported_battery_type": {
             "message": "Nem támogatott akkumulátortípus a(z) {device_id} eszközhöz."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Inverter"
                 },
                 "periods": {
-                    "description": "TOU időszakok listája",
+                    "description": "TOU időszakok listája. Ha a LUNA2000 ütemezését kompatibilis inverter vezérli, a hálózat és a fogyasztók felé történő kisütéshez a '+' vagy a '-' helyett adjon meg '2'-t (például '22:00-06:00/1/2').",
                     "name": "Időszakok"
                 }
             },

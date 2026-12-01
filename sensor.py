@@ -48,12 +48,12 @@ from huawei_solar import (
 )
 from huawei_solar.files import OptimizerRunningStatus
 from huawei_solar.register_definitions.periods import (
-    ChargeFlag,
     HUAWEI_LUNA2000_TimeOfUsePeriod,
     LG_RESU_TimeOfUsePeriod,
     PeakSettingPeriod,
 )
 
+from .const import TOU_CHARGE_FLAG_TOKENS
 from .types import (
     HuaweiSolarConfigEntry,
     HuaweiSolarCoordinatorEntity,
@@ -2964,7 +2964,7 @@ def _huawei_luna2000_period_to_text(period: HUAWEI_LUNA2000_TimeOfUsePeriod) -> 
     return (
         f"{_time_int_to_str(period.start_time)}-{_time_int_to_str(period.end_time)}"
         f"/{_days_effective_to_str(period.days_effective)}"
-        f"/{'+' if period.charge_flag == ChargeFlag.CHARGE else '-'}"
+        f"/{TOU_CHARGE_FLAG_TOKENS[period.charge_flag]}"
     )
 
 

@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "O estado fora da rede do SmartGuard é desconhecido, portanto não pode ser alternado; ligue ou desligue o interruptor explicitamente."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "A descarga para a rede e para as cargas requer uma bateria LUNA2000 controlada por um inversor que ofereça suporte a esse modo."
+        },
         "unsupported_battery_type": {
             "message": "Tipo de bateria não suportado para o dispositivo {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Inversor"
                 },
                 "periods": {
-                    "description": "Lista de períodos TOU",
+                    "description": "Lista de períodos TOU. Quando um inversor compatível controlar a programação da LUNA2000, use '2' no lugar de '+' ou '-' para descarregar a bateria para a rede e para as cargas (por exemplo, '22:00-06:00/1/2').",
                     "name": "Períodos"
                 }
             },

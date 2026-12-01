@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "L'état hors réseau du SmartGuard est inconnu, il ne peut donc pas être basculé ; activez ou désactivez l'interrupteur explicitement."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "La décharge vers le réseau et les appareils alimentés nécessite une batterie LUNA2000 pilotée par un onduleur compatible avec ce mode."
+        },
         "unsupported_battery_type": {
             "message": "Type de batterie non pris en charge pour l'appareil {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Périphérique"
                 },
                 "periods": {
-                    "description": "Une période par ligne. Pour les batteries Huawei LUNA2000 : '[heure de début]-[heure de fin]/[jours effectifs]/[charge]', avec 1=lundi, 7=dimanche (exemple : '12:00-14:00/1234567/-'). Pour les batteries LG RESU : '[heure de début]-[heure de fin]/[prix de l'électricité]' (exemple : 13:00-14:00/0.50).",
+                    "description": "Une période par ligne. Pour les batteries Huawei LUNA2000 : '[heure de début]-[heure de fin]/[jours effectifs]/[charge]', avec 1=lundi, 7=dimanche (exemple : '12:00-14:00/1234567/-'). Pour les batteries LG RESU : '[heure de début]-[heure de fin]/[prix de l'électricité]' (exemple : 13:00-14:00/0.50). Si un onduleur compatible gère la programmation de la LUNA2000, utilisez '2' à la place de '+' ou de '-' pour alimenter les appareils et injecter de l’énergie sur le réseau pendant la décharge (exemple : '22:00-06:00/1/2').",
                     "name": "Périodes"
                 }
             },
