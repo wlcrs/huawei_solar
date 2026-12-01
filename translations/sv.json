@@ -390,7 +390,8 @@
                     "power_limited_percent": "Effektbegränsad (%)",
                     "power_limited_watt": "Effektbegränsad (W)",
                     "zero_power": "Nollexport till nätet",
-                    "di_active_scheduling": "DI aktiv schemaläggning"
+                    "di_active_scheduling": "DI aktiv schemaläggning",
+                    "remote_output_control": "Fjärrstyrning av uteffekten"
                 }
             },
             "active_power_external_energy": {

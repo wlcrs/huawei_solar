@@ -390,7 +390,8 @@
                     "power_limited_percent": "Teljesítménykorlátozás (%)",
                     "power_limited_watt": "Teljesítménykorlátozás (W)",
                     "zero_power": "Nulla betáplálás",
-                    "di_active_scheduling": "DI aktív ütemezés"
+                    "di_active_scheduling": "DI aktív ütemezés",
+                    "remote_output_control": "Kimeneti teljesítmény távoli vezérlése"
                 }
             },
             "active_power_external_energy": {

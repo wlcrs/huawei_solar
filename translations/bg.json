@@ -390,7 +390,8 @@
                     "power_limited_percent": "Ограничена мощност (%)",
                     "power_limited_watt": "Ограничена мощност (W)",
                     "zero_power": "Нулев износ към мрежата",
-                    "di_active_scheduling": "DI активно планиране"
+                    "di_active_scheduling": "DI активно планиране",
+                    "remote_output_control": "Дистанционно управление на изходната мощност"
                 }
             },
             "active_power_external_energy": {

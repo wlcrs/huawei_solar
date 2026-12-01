@@ -390,7 +390,8 @@
                     "power_limited_percent": "طاقت محدود (%)",
                     "power_limited_watt": "طاقت محدود (W)",
                     "zero_power": "صفر پاور گرڈ کنکشن",
-                    "di_active_scheduling": "DI فعال شیڈولنگ"
+                    "di_active_scheduling": "DI فعال شیڈولنگ",
+                    "remote_output_control": "آؤٹ پٹ پاور کا ریموٹ کنٹرول"
                 }
             },
             "active_power_external_energy": {

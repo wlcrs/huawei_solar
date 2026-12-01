@@ -390,7 +390,8 @@
                     "power_limited_percent": "Putere limitată (%)",
                     "power_limited_watt": "Putere limitată (W)",
                     "zero_power": "Export zero în rețea",
-                    "di_active_scheduling": "Programare activă DI"
+                    "di_active_scheduling": "Programare activă DI",
+                    "remote_output_control": "Control la distanță al puterii de ieșire"
                 }
             },
             "active_power_external_energy": {
