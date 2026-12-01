@@ -621,6 +621,15 @@
             "emma_active_alarms_warning": {
                 "name": "Aktive Warnungen"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Modus der Einspeisesteuerung",
+                "state": {
+                    "unlimited": "Unbegrenzt",
+                    "zero_power_grid_connection": "Nulleinspeisung",
+                    "power_limited_grid_connection_watt": "Leistungsbegrenzung (W)",
+                    "power_limited_grid_connection_percent": "Leistungsbegrenzung (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Systemzustand",
                 "state": {

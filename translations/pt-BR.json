@@ -621,6 +621,15 @@
             "emma_active_alarms_warning": {
                 "name": "Avisos ativos"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Modo de controle da injeção na rede",
+                "state": {
+                    "unlimited": "Ilimitado",
+                    "zero_power_grid_connection": "Exportação zero para a rede",
+                    "power_limited_grid_connection_watt": "Potência limitada (W)",
+                    "power_limited_grid_connection_percent": "Potência limitada (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Estado do sistema",
                 "state": {

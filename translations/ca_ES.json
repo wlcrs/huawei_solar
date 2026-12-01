@@ -621,6 +621,15 @@
             "emma_active_alarms_warning": {
                 "name": "Avisos actius"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Mode de control de l'abocament a la xarxa",
+                "state": {
+                    "unlimited": "Il·limitat",
+                    "zero_power_grid_connection": "Connexió a la xarxa de potència zero",
+                    "power_limited_grid_connection_watt": "Potència limitada (W)",
+                    "power_limited_grid_connection_percent": "Potència limitada (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Estat del sistema",
                 "state": {

@@ -621,6 +621,15 @@
             "emma_active_alarms_warning": {
                 "name": "Активни предупреждения"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Режим на управление на отдаването към мрежата",
+                "state": {
+                    "unlimited": "Неограничено",
+                    "zero_power_grid_connection": "Нулев износ към мрежата",
+                    "power_limited_grid_connection_watt": "Ограничена мощност (W)",
+                    "power_limited_grid_connection_percent": "Ограничена мощност (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Състояние на системата",
                 "state": {

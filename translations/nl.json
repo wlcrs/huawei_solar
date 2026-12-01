@@ -621,6 +621,15 @@
             "emma_active_alarms_warning": {
                 "name": "Actieve waarschuwingen"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Regelmodus voor teruglevering",
+                "state": {
+                    "unlimited": "Onbeperkt",
+                    "zero_power_grid_connection": "Geen teruglevering",
+                    "power_limited_grid_connection_watt": "Vermogen beperkt (W)",
+                    "power_limited_grid_connection_percent": "Vermogen beperkt (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Systeemstatus",
                 "state": {

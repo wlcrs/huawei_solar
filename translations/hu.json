@@ -621,6 +621,15 @@
             "emma_active_alarms_warning": {
                 "name": "Aktív figyelmeztetések"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Hálózati betáplálás szabályozási módja",
+                "state": {
+                    "unlimited": "Korlátlan",
+                    "zero_power_grid_connection": "Nulla betáplálás",
+                    "power_limited_grid_connection_watt": "Teljesítménykorlátozás (W)",
+                    "power_limited_grid_connection_percent": "Teljesítménykorlátozás (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Rendszerállapot",
                 "state": {
