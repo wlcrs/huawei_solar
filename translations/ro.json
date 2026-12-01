@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "Starea în afara rețelei a SmartGuard este necunoscută, deci nu poate fi comutată; porniți sau opriți comutatorul în mod explicit."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "Descărcarea în rețea și către consumatori necesită o baterie LUNA2000 controlată de un invertor care acceptă acest mod."
+        },
         "unsupported_battery_type": {
             "message": "Tip de baterie neacceptat pentru dispozitivul {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Invertor"
                 },
                 "periods": {
-                    "description": "Lista perioadelor TOU",
+                    "description": "Lista perioadelor TOU. Dacă un invertor compatibil controlează programul bateriei LUNA2000, folosiți '&' în loc de '+' sau '-' pentru ca bateria să alimenteze consumatorii și să injecteze energie în rețea (de exemplu, '22:00-06:00/1/&').",
                     "name": "Perioade"
                 }
             },

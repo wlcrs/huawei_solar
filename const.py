@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+from huawei_solar.register_definitions.periods import ChargeFlag
+
 DOMAIN = "huawei_solar"
 DEFAULT_PORT = 502
 DEFAULT_SLAVE_ID = 0
@@ -24,6 +26,12 @@ OPTIMIZER_UPDATE_INTERVAL = timedelta(minutes=5)
 # a sub-device that could not be set up is probed this often: each probe of a
 # device that does not answer at all can occupy the Modbus connection for a while
 SUB_DEVICE_RETRY_INTERVAL = timedelta(minutes=10)
+
+TOU_CHARGE_FLAG_TOKENS = {
+    ChargeFlag.CHARGE: "+",
+    ChargeFlag.DISCHARGE: "-",
+    ChargeFlag.DISCHARGE_TO_GRID_AND_LOAD: "&",
+}
 
 SERVICE_FORCIBLE_CHARGE = "forcible_charge"
 SERVICE_FORCIBLE_DISCHARGE = "forcible_discharge"

@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "Stan pracy poza siecią urządzenia SmartGuard jest nieznany, więc nie można go przełączyć; włącz lub wyłącz przełącznik jawnie."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "Rozładowywanie akumulatora na potrzeby sieci i odbiorników wymaga akumulatora LUNA2000 sterowanego przez falownik obsługujący ten tryb."
+        },
         "unsupported_battery_type": {
             "message": "Nieobsługiwany typ akumulatora dla urządzenia {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Urządzenie"
                 },
                 "periods": {
-                    "description": "Jeden okres na linię. Dla akumulatorów Huawei LUNA2000: '[czas początku]-[czas końca]/[dni aktywne]/[ładowanie]', gdzie 1=Poniedziałek, 7=Niedziela (przykład: '12:00-14:00/1234567/-'). Dla akumulatorów LG RESU: '[czas początku]-[czas końca]/[cena energii]' (przykład: 13:00-14:00/0.50)",
+                    "description": "Jeden okres na linię. Dla akumulatorów Huawei LUNA2000: '[czas początku]-[czas końca]/[dni aktywne]/[ładowanie]', gdzie 1=Poniedziałek, 7=Niedziela (przykład: '12:00-14:00/1234567/-'). Dla akumulatorów LG RESU: '[czas początku]-[czas końca]/[cena energii]' (przykład: 13:00-14:00/0.50). Jeśli harmonogramem LUNA2000 steruje zgodny falownik, użyj '&' zamiast '+' lub '-', aby podczas rozładowywania akumulatora oddawać energię do sieci i zasilać odbiorniki (przykład: '22:00-06:00/1/&').",
                     "name": "Okresy"
                 }
             },

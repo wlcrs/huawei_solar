@@ -1683,6 +1683,9 @@
         "smartguard_toggle_state_unknown": {
             "message": "Lo stato fuori rete di SmartGuard è sconosciuto, quindi non può essere commutato; accendi o spegni l'interruttore esplicitamente."
         },
+        "tou_discharge_to_grid_and_load_not_supported": {
+            "message": "Per scaricare la batteria verso la rete e i carichi è necessaria una LUNA2000 controllata da un inverter che supporti questa modalità."
+        },
         "unsupported_battery_type": {
             "message": "Tipo di batteria non supportato per il dispositivo {device_id}."
         },
@@ -1847,7 +1850,7 @@
                     "name": "Dispositivo"
                 },
                 "periods": {
-                    "description": "Un periodo di tempo per linea. Per batterie Huawei LUNA2000: '[orario-inizio]-[orario fine]/[giorni effettivi]/[carica]', con 1=Lunedì, 7=Domenica (esempio: '12:00-14:00/1234567/-'). Per batterie LG RESU: '[orario-inizio]-[orario fine]/[prezzo elettricità]' (esempio: 13:00-14:00/0.50)",
+                    "description": "Un periodo di tempo per linea. Per batterie Huawei LUNA2000: '[orario-inizio]-[orario fine]/[giorni effettivi]/[carica]', con 1=Lunedì, 7=Domenica (esempio: '12:00-14:00/1234567/-'). Per batterie LG RESU: '[orario-inizio]-[orario fine]/[prezzo elettricità]' (esempio: 13:00-14:00/0.50). Se un inverter compatibile gestisce la programmazione della LUNA2000, usa '&' al posto di '+' o '-' per scaricare la batteria verso la rete e i carichi (ad esempio '22:00-06:00/1/&').",
                     "name": "Orari"
                 }
             },

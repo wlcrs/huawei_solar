@@ -53,6 +53,7 @@ from .const import (
     SERVICE_SET_ZERO_POWER_GRID_CONNECTION,
     SERVICE_STOP_FORCIBLE_CHARGE,
     SERVICES,
+    TOU_CHARGE_FLAG_TOKENS,
 )
 from .types import (
     HuaweiSolarConfigEntry,
@@ -342,8 +343,11 @@ MAXIMUM_FEED_GRID_POWER_PERCENTAGE_SCHEMA = {
 }
 
 
-HUAWEI_LUNA2000_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+-]\n?){0,14}"
+HUAWEI_LUNA2000_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+&-]\n?){0,14}"
 LG_RESU_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+\.?\d*\n?){0,14}"
+TOU_CHARGE_FLAGS_BY_TOKEN = {
+    token: flag for flag, token in TOU_CHARGE_FLAG_TOKENS.items()
+}
 
 SET_TOU_PERIODS_SCHEMA = DEVICE_SCHEMA.extend(
     {
@@ -426,17 +430,28 @@ async def _validate_power_value(
     return power
 
 
-def _parse_huawei_luna2000_periods(text: str) -> list[HUAWEI_LUNA2000_TimeOfUsePeriod]:
+def _parse_huawei_luna2000_periods(
+    text: str, *, allow_discharge_to_grid_and_load: bool = False
+) -> list[HUAWEI_LUNA2000_TimeOfUsePeriod]:
     result = []
     for line in text.splitlines():
         start_end_time_str, days_effective_str, charge_flag_str = line.split("/")
         start_time_str, end_time_str = start_end_time_str.split("-")
+        charge_flag = TOU_CHARGE_FLAGS_BY_TOKEN[charge_flag_str]
+        if (
+            charge_flag == ChargeFlag.DISCHARGE_TO_GRID_AND_LOAD
+            and not allow_discharge_to_grid_and_load
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="tou_discharge_to_grid_and_load_not_supported",
+            )
 
         result.append(
             HUAWEI_LUNA2000_TimeOfUsePeriod(
                 _parse_time(start_time_str),
                 _parse_time(end_time_str),
-                ChargeFlag.CHARGE if charge_flag_str == "+" else ChargeFlag.DISCHARGE,
+                charge_flag,
                 _parse_days_effective(days_effective_str),
             )
         )
@@ -765,7 +780,10 @@ async def set_battery_tou_periods(
             )
         await dd.device.set(
             rn.STORAGE_HUAWEI_LUNA2000_TIME_OF_USE_CHARGING_AND_DISCHARGING_PERIODS,
-            _parse_huawei_luna2000_periods(service_call.data[DATA_PERIODS]),
+            _parse_huawei_luna2000_periods(
+                service_call.data[DATA_PERIODS],
+                allow_discharge_to_grid_and_load=dd.device.supports_tou_discharge_to_grid_and_load,
+            ),
         )
     elif dd.device.battery_type == rv.StorageProductModel.LG_RESU:
         if not re.fullmatch(LG_RESU_TOU_PATTERN, service_call.data[DATA_PERIODS]):
