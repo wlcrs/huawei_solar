@@ -1850,7 +1850,7 @@
                     "name": "Inverter"
                 },
                 "periods": {
-                    "description": "TOU időszakok listája. Ha a LUNA2000 ütemezését kompatibilis inverter vezérli, a hálózat és a fogyasztók felé történő kisütéshez a '+' vagy a '-' helyett adjon meg '2'-t (például '22:00-06:00/1/2').",
+                    "description": "TOU időszakok listája. Ha a LUNA2000 ütemezését kompatibilis inverter vezérli, a hálózat és a fogyasztók felé történő kisütéshez a '+' vagy a '-' helyett adjon meg '&'-t (például '22:00-06:00/1/&').",
                     "name": "Időszakok"
                 }
             },

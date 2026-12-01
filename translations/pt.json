@@ -1850,7 +1850,7 @@
                     "name": "Inversor"
                 },
                 "periods": {
-                    "description": "Lista de períodos TOU. Quando um inversor compatível controlar o horário da LUNA2000, utilize '2' em vez de '+' ou '-' para descarregar a bateria para a rede e para as cargas (por exemplo, '22:00-06:00/1/2').",
+                    "description": "Lista de períodos TOU. Quando um inversor compatível controlar o horário da LUNA2000, utilize '&' em vez de '+' ou '-' para descarregar a bateria para a rede e para as cargas (por exemplo, '22:00-06:00/1/&').",
                     "name": "Períodos"
                 }
             },

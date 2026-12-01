@@ -1852,7 +1852,7 @@
                     "name": "Dispositiu"
                 },
                 "periods": {
-                    "description": "Un període per línia. Per a bateries Huawei LUNA2000: '[hora inici]-[hora fi]/[dies efectius]/[càrrega]', amb 1=dilluns, 7=diumenge (exemple: '12:00-14:00/1234567/-'). Per a bateries LG RESU: '[hora inici]-[hora fi]/[preu de l'electricitat]' (exemple: 13:00-14:00/0.50). Si un inversor compatible controla la programació de la LUNA2000, utilitzeu '2' en lloc de '+' o '-' per alimentar els consums i injectar energia a la xarxa durant la descàrrega (exemple: '22:00-06:00/1/2').",
+                    "description": "Un període per línia. Per a bateries Huawei LUNA2000: '[hora inici]-[hora fi]/[dies efectius]/[càrrega]', amb 1=dilluns, 7=diumenge (exemple: '12:00-14:00/1234567/-'). Per a bateries LG RESU: '[hora inici]-[hora fi]/[preu de l'electricitat]' (exemple: 13:00-14:00/0.50). Si un inversor compatible controla la programació de la LUNA2000, utilitzeu '&' en lloc de '+' o '-' per alimentar els consums i injectar energia a la xarxa durant la descàrrega (exemple: '22:00-06:00/1/&').",
                     "name": "Períodes"
                 }
             },

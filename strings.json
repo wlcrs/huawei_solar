@@ -1850,7 +1850,7 @@
                     "name": "Device"
                 },
                 "periods": {
-                    "description": "One period per line. For Huawei LUNA2000 batteries: '[start time]-[end time]/[days effective]/[charge]', with 1=Monday, 7=Sunday (example: '12:00-14:00/1234567/-'). For LG RESU batteries: '[start time]-[end time]/[electricity price]' (example: 13:00-14:00/0.50). Use '2' instead of '+' or '-' to discharge to the grid and load when a supported inverter controls the LUNA2000 schedule (example: '22:00-06:00/1/2').",
+                    "description": "One period per line. For Huawei LUNA2000 batteries: '[start time]-[end time]/[days effective]/[charge]', with 1=Monday, 7=Sunday (example: '12:00-14:00/1234567/-'). For LG RESU batteries: '[start time]-[end time]/[electricity price]' (example: 13:00-14:00/0.50). Use '&' instead of '+' or '-' to discharge to the grid and load when a supported inverter controls the LUNA2000 schedule (example: '22:00-06:00/1/&').",
                     "name": "Periods"
                 }
             },

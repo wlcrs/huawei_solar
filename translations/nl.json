@@ -1863,7 +1863,7 @@
                     "name": "Toestel"
                 },
                 "periods": {
-                    "description": "One periode per regel. Voor Huawei LUNA2000 batterijen: '[start tijd]-[tijd tijd]/[werkzame dagen]/[lading]', met 1=maandag, 7=zondag (voorbeeld: '12:00-14:00/1234567/-'). Voor LG RESU batterijen: '[start tijd]-[end tijd]/[electriciteitsprijs]' (voorbeeld: 13:00-14:00/0.50). Als een geschikte omvormer het schema van de LUNA2000 regelt, gebruik dan '2' in plaats van '+' of '-' om bij het ontladen stroom te leveren aan het net en de aangesloten apparaten (voorbeeld: '22:00-06:00/1/2').",
+                    "description": "One periode per regel. Voor Huawei LUNA2000 batterijen: '[start tijd]-[tijd tijd]/[werkzame dagen]/[lading]', met 1=maandag, 7=zondag (voorbeeld: '12:00-14:00/1234567/-'). Voor LG RESU batterijen: '[start tijd]-[end tijd]/[electriciteitsprijs]' (voorbeeld: 13:00-14:00/0.50). Als een geschikte omvormer het schema van de LUNA2000 regelt, gebruik dan '&' in plaats van '+' of '-' om bij het ontladen stroom te leveren aan het net en de aangesloten apparaten (voorbeeld: '22:00-06:00/1/&').",
                     "name": "Periodes"
                 }
             },

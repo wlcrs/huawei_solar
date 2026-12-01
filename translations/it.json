@@ -1850,7 +1850,7 @@
                     "name": "Dispositivo"
                 },
                 "periods": {
-                    "description": "Un periodo di tempo per linea. Per batterie Huawei LUNA2000: '[orario-inizio]-[orario fine]/[giorni effettivi]/[carica]', con 1=Lunedì, 7=Domenica (esempio: '12:00-14:00/1234567/-'). Per batterie LG RESU: '[orario-inizio]-[orario fine]/[prezzo elettricità]' (esempio: 13:00-14:00/0.50). Se un inverter compatibile gestisce la programmazione della LUNA2000, usa '2' al posto di '+' o '-' per scaricare la batteria verso la rete e i carichi (ad esempio '22:00-06:00/1/2').",
+                    "description": "Un periodo di tempo per linea. Per batterie Huawei LUNA2000: '[orario-inizio]-[orario fine]/[giorni effettivi]/[carica]', con 1=Lunedì, 7=Domenica (esempio: '12:00-14:00/1234567/-'). Per batterie LG RESU: '[orario-inizio]-[orario fine]/[prezzo elettricità]' (esempio: 13:00-14:00/0.50). Se un inverter compatibile gestisce la programmazione della LUNA2000, usa '&' al posto di '+' o '-' per scaricare la batteria verso la rete e i carichi (ad esempio '22:00-06:00/1/&').",
                     "name": "Orari"
                 }
             },

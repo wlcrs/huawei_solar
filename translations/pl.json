@@ -1850,7 +1850,7 @@
                     "name": "Urządzenie"
                 },
                 "periods": {
-                    "description": "Jeden okres na linię. Dla akumulatorów Huawei LUNA2000: '[czas początku]-[czas końca]/[dni aktywne]/[ładowanie]', gdzie 1=Poniedziałek, 7=Niedziela (przykład: '12:00-14:00/1234567/-'). Dla akumulatorów LG RESU: '[czas początku]-[czas końca]/[cena energii]' (przykład: 13:00-14:00/0.50). Jeśli harmonogramem LUNA2000 steruje zgodny falownik, użyj '2' zamiast '+' lub '-', aby podczas rozładowywania akumulatora oddawać energię do sieci i zasilać odbiorniki (przykład: '22:00-06:00/1/2').",
+                    "description": "Jeden okres na linię. Dla akumulatorów Huawei LUNA2000: '[czas początku]-[czas końca]/[dni aktywne]/[ładowanie]', gdzie 1=Poniedziałek, 7=Niedziela (przykład: '12:00-14:00/1234567/-'). Dla akumulatorów LG RESU: '[czas początku]-[czas końca]/[cena energii]' (przykład: 13:00-14:00/0.50). Jeśli harmonogramem LUNA2000 steruje zgodny falownik, użyj '&' zamiast '+' lub '-', aby podczas rozładowywania akumulatora oddawać energię do sieci i zasilać odbiorniki (przykład: '22:00-06:00/1/&').",
                     "name": "Okresy"
                 }
             },

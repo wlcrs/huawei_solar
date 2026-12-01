@@ -1850,7 +1850,7 @@
                     "name": "Växelriktare"
                 },
                 "periods": {
-                    "description": "Lista med TOU-perioder. När en kompatibel växelriktare styr schemat för LUNA2000 kan du använda '2' i stället för '+' eller '-' för att ladda ur batteriet till elnätet och förbrukarna (till exempel '22:00-06:00/1/2').",
+                    "description": "Lista med TOU-perioder. När en kompatibel växelriktare styr schemat för LUNA2000 kan du använda '&' i stället för '+' eller '-' för att ladda ur batteriet till elnätet och förbrukarna (till exempel '22:00-06:00/1/&').",
                     "name": "Perioder"
                 }
             },

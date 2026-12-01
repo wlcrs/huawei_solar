@@ -343,7 +343,7 @@ MAXIMUM_FEED_GRID_POWER_PERCENTAGE_SCHEMA = {
 }
 
 
-HUAWEI_LUNA2000_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+2-]\n?){0,14}"
+HUAWEI_LUNA2000_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+&-]\n?){0,14}"
 LG_RESU_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+\.?\d*\n?){0,14}"
 TOU_CHARGE_FLAGS_BY_TOKEN = {
     token: flag for flag, token in TOU_CHARGE_FLAG_TOKENS.items()

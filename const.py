@@ -30,7 +30,7 @@ SUB_DEVICE_RETRY_INTERVAL = timedelta(minutes=10)
 TOU_CHARGE_FLAG_TOKENS = {
     ChargeFlag.CHARGE: "+",
     ChargeFlag.DISCHARGE: "-",
-    ChargeFlag.DISCHARGE_TO_GRID_AND_LOAD: "2",
+    ChargeFlag.DISCHARGE_TO_GRID_AND_LOAD: "&",
 }
 
 SERVICE_FORCIBLE_CHARGE = "forcible_charge"
