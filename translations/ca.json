@@ -1613,6 +1613,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "El dispositiu està ocupat o està preparant el fitxer d’alarmes. Torna-ho a provar més tard."
+        },
+        "alarm_file_unsupported": {
+            "message": "El dispositiu seleccionat no admet el fitxer d’alarmes sol·licitat."
+        },
         "battery_not_lg_resu": {
             "message": "Els períodes de càrrega fixa només són compatibles amb bateries LG RESU."
         },
@@ -1767,6 +1773,20 @@
                 }
             },
             "name": "Descàrrega Forçada a un Nivell de SoC"
+        },
+        "get_alarms": {
+            "description": "Retorna les alarmes actives i, si es demana, l’historial d’alarmes del dispositiu seleccionat.",
+            "fields": {
+                "device_id": {
+                    "description": "Selecciona un EMMA per incloure les alarmes actives dels dispositius que hi estan connectats.",
+                    "name": "Dispositiu"
+                },
+                "history_days": {
+                    "description": "Indica 0 per obtenir només les alarmes actives. El període de l’historial es basa en el moment en què ha finalitzat l’alarma per als controladors i els dispositius que hi estan connectats, i en el moment en què ha començat per als dispositius independents.",
+                    "name": "Dies d’historial"
+                }
+            },
+            "name": "Obtén les alarmes"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Restableix el control de potència activa al mode il·limitat per defecte",

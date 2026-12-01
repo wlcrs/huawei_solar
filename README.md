@@ -44,6 +44,10 @@ This integration exposes multiple services, allowing you to [actively control th
 
 To enable these advanced features, you need to select 'Elevate permissions' during the setup of this integration.
 
+The action `huawei_solar.get_alarms` does not need 'Elevate permissions' and does not change device settings. It returns active alarms and up to 30 days of history for the selected device (`history_days`).
+Selecting an EMMA includes its mounted devices in `active`, where `equip_id` is the Modbus unit.
+In `history`, `equip_id` is a device-internal address (e.g. 4099, 4100 or 1 for the EMMA), so it cannot be used to match the two lists.
+
 ## Prerequisites
 
 **Connection**

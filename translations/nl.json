@@ -1624,6 +1624,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Het apparaat is bezig of bereidt het alarmbestand voor. Probeer het later opnieuw."
+        },
+        "alarm_file_unsupported": {
+            "message": "Het geselecteerde apparaat ondersteunt het gevraagde alarmbestand niet."
+        },
         "battery_not_lg_resu": {
             "message": "Vaste laadperiodes worden alleen ondersteund op LG RESU-batterijen."
         },
@@ -1778,6 +1784,20 @@
                 }
             },
             "name": "Geforceerd ontladen tot een ladingsniveau"
+        },
+        "get_alarms": {
+            "description": "Geeft de actieve alarmen terug en desgewenst ook de alarmgeschiedenis van het geselecteerde apparaat.",
+            "fields": {
+                "device_id": {
+                    "description": "Selecteer een EMMA om ook de actieve alarmen van de aangesloten apparaten op te halen.",
+                    "name": "Apparaat"
+                },
+                "history_days": {
+                    "description": "Gebruik 0 voor alleen actieve alarmen. Voor controllers en aangesloten apparaten telt het tijdstip waarop het alarm eindigde. Voor zelfstandige apparaten telt het tijdstip waarop het alarm optrad.",
+                    "name": "Aantal dagen geschiedenis"
+                }
+            },
+            "name": "Alarmen ophalen"
         },
         "reset_maximum_feed_grid_power": {
             "description": "De regeling 'werkelijk vermogen' instellen op standaardmodus 'Onbeperkt'",

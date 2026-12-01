@@ -1611,6 +1611,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Az eszköz foglalt, vagy éppen a riasztási fájlt készíti elő. Próbálja újra később."
+        },
+        "alarm_file_unsupported": {
+            "message": "A kiválasztott eszköz nem támogatja a kért riasztási fájlt."
+        },
         "battery_not_lg_resu": {
             "message": "A fix töltési időszakok csak LG RESU akkumulátorokon támogatottak."
         },
@@ -1765,6 +1771,20 @@
                 }
             },
             "name": "Kényszerített kisütés SOC-ig"
+        },
+        "get_alarms": {
+            "description": "Visszaadja az aktív riasztásokat, valamint kérésre a kiválasztott eszköz riasztási előzményeit.",
+            "fields": {
+                "device_id": {
+                    "description": "Az EMMA kiválasztásával a hozzá csatlakoztatott eszközök aktív riasztásait is megkapja.",
+                    "name": "Eszköz"
+                },
+                "history_days": {
+                    "description": "A 0 érték csak az aktív riasztásokat adja vissza. A vezérlők és a hozzájuk csatlakoztatott eszközök esetén a riasztás megszűnésének ideje, az önálló eszközöknél a riasztás kezdetének ideje határozza meg, hogy a riasztás a megadott időszakba esik-e.",
+                    "name": "Előzmények időtartama napokban"
+                }
+            },
+            "name": "Riasztások lekérése"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Visszaállítja a maximális hálózati betáplálási teljesítménykorlátot",

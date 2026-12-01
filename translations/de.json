@@ -1611,6 +1611,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Das Gerät ist beschäftigt oder bereitet die Alarmdatei vor. Bitte später erneut versuchen."
+        },
+        "alarm_file_unsupported": {
+            "message": "Das ausgewählte Gerät unterstützt die angeforderte Alarmdatei nicht."
+        },
         "battery_not_lg_resu": {
             "message": "Feste Ladezeiten werden nur bei LG RESU-Batterien unterstützt."
         },
@@ -1765,6 +1771,20 @@
                 }
             },
             "name": "Erzwungenes Entladen"
+        },
+        "get_alarms": {
+            "description": "Gibt aktive Alarme und auf Wunsch den Alarmverlauf des ausgewählten Geräts zurück.",
+            "fields": {
+                "device_id": {
+                    "description": "EMMA auswählen, um auch aktive Alarme der angeschlossenen Geräte abzurufen.",
+                    "name": "Gerät"
+                },
+                "history_days": {
+                    "description": "Bei 0 werden nur aktive Alarme abgerufen. Für Controller und angeschlossene Geräte zählt der Zeitpunkt, zu dem der Alarm endete. Für eigenständige Geräte zählt der Zeitpunkt, zu dem er auftrat.",
+                    "name": "Tage im Alarmverlauf"
+                }
+            },
+            "name": "Alarme abrufen"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Setze aktive Energiesteuerung in den Standardmodus zurück",

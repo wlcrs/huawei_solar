@@ -1611,6 +1611,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Enheten är upptagen eller förbereder larmfilen. Försök igen senare."
+        },
+        "alarm_file_unsupported": {
+            "message": "Den valda enheten stöder inte den begärda larmfilen."
+        },
         "battery_not_lg_resu": {
             "message": "Fasta laddningsperioder stöds endast på LG RESU-batterier."
         },
@@ -1765,6 +1771,20 @@
                 }
             },
             "name": "Tvinga urladdning till SOC"
+        },
+        "get_alarms": {
+            "description": "Returnerar aktiva larm och, på begäran, larmhistoriken för den valda enheten.",
+            "fields": {
+                "device_id": {
+                    "description": "Välj en EMMA för att även ta med aktiva larm från anslutna enheter.",
+                    "name": "Enhet"
+                },
+                "history_days": {
+                    "description": "Ange 0 för att bara hämta aktiva larm. För styrenheter och deras anslutna enheter avser perioden när larmet upphörde. För fristående enheter avser den när larmet uppstod.",
+                    "name": "Antal dagar med historik"
+                }
+            },
+            "name": "Hämta larm"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Återställer gränsen för maximal inmatningseffekt till nätet",

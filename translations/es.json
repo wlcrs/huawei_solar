@@ -1611,6 +1611,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "El dispositivo está ocupado o está preparando el archivo de alarmas. Vuelve a intentarlo más tarde."
+        },
+        "alarm_file_unsupported": {
+            "message": "El dispositivo seleccionado no admite el archivo de alarmas solicitado."
+        },
         "battery_not_lg_resu": {
             "message": "Los periodos de carga fija solo son compatibles con baterías LG RESU."
         },
@@ -1765,6 +1771,20 @@
                 }
             },
             "name": "Descarga forzada a un nivel de SoC"
+        },
+        "get_alarms": {
+            "description": "Devuelve las alarmas activas y, si se solicita, el historial de alarmas del dispositivo seleccionado.",
+            "fields": {
+                "device_id": {
+                    "description": "Selecciona un EMMA para incluir las alarmas activas de los dispositivos conectados a él.",
+                    "name": "Dispositivo"
+                },
+                "history_days": {
+                    "description": "Usa 0 para obtener solo las alarmas activas. En los controladores y sus dispositivos conectados, el período se calcula según el momento en que finalizó la alarma. En los dispositivos independientes se usa el momento en que se produjo.",
+                    "name": "Días de historial"
+                }
+            },
+            "name": "Obtener alarmas"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Restablece el control de potencia activa al modo ilimitado por defecto",
