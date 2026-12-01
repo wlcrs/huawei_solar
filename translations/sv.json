@@ -1684,6 +1684,12 @@
         "parameter_configuration_not_enabled": {
             "message": "Parameterkonfiguration är inte aktiverad för {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Välj ett datum där hela den efterfrågade perioden ligger mellan den 1 januari 1970 och den 6 februari 2106."
+        },
+        "performance_history_rejected": {
+            "message": "Växelriktaren avvisade den valda mätserien och perioden (Modbus-fel 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "Effekten får inte överstiga {max_power} W."
         },
@@ -1795,6 +1801,24 @@
                 }
             },
             "name": "Hämta larm"
+        },
+        "get_performance_history": {
+            "description": "Läser växelriktarens historik för en period. Varje mätpunkt i listan har en UTC-tidsstämpel, ett värde och en enhet (kWh). En tom lista betyder att växelriktaren inte returnerade några data.",
+            "fields": {
+                "date": {
+                    "description": "Välj ett datum enligt växelriktarens lokala tid. Timvärden hämtas för det valda dygnet, dygnsvärden för månaden och månadsvärden för året.",
+                    "name": "Datum"
+                },
+                "device_id": {
+                    "description": "Välj den växelriktare som har registrerat värdena.",
+                    "name": "Växelriktare"
+                },
+                "series": {
+                    "description": "Välj vilken energimängd som ska hämtas och hur ofta den har registrerats.",
+                    "name": "Mätserie"
+                }
+            },
+            "name": "Hämta historiska energivärden"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Återställer gränsen för maximal inmatningseffekt till nätet",
@@ -1912,6 +1936,15 @@
             "options": {
                 "serial": "Seriell",
                 "network": "Nätverk"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Energi som laddats in i batteriet per dygn",
+                "battery_discharge_day_power": "Energi som laddats ur batteriet per dygn",
+                "day_power": "Producerad energi per dygn",
+                "hour_power": "Producerad energi per timme",
+                "month_power": "Producerad energi per månad"
             }
         }
     }

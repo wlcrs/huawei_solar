@@ -1684,6 +1684,12 @@
         "parameter_configuration_not_enabled": {
             "message": "Configurarea parametrilor nu este activată pentru {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Alege o dată pentru care întreaga perioadă solicitată se încadrează între 1 ianuarie 1970 și 6 februarie 2106."
+        },
+        "performance_history_rejected": {
+            "message": "Invertorul a respins seria și perioada selectate (eroare Modbus 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "Puterea nu poate depăși {max_power} W."
         },
@@ -1795,6 +1801,24 @@
                 }
             },
             "name": "Citește alarmele"
+        },
+        "get_performance_history": {
+            "description": "Citește datele invertorului pentru o perioadă. Fiecare punct din listă include data și ora în UTC, o valoare și o unitate de măsură (kWh). O listă goală indică faptul că invertorul nu a returnat date.",
+            "fields": {
+                "date": {
+                    "description": "Alege o dată în funcție de ora locală a invertorului. Seriile orare acoperă ziua aleasă, cele zilnice acoperă luna, iar cele lunare acoperă anul.",
+                    "name": "Dată"
+                },
+                "device_id": {
+                    "description": "Selectează invertorul care a înregistrat datele.",
+                    "name": "Invertor"
+                },
+                "series": {
+                    "description": "Selectează mărimea energetică și frecvența cu care a fost înregistrată.",
+                    "name": "Serie"
+                }
+            },
+            "name": "Citire istoric de performanță"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Resetează limita de putere maximă injectată în rețea",
@@ -1912,6 +1936,15 @@
             "options": {
                 "serial": "Serial",
                 "network": "Rețea"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Energie zilnică de încărcare a bateriei",
+                "battery_discharge_day_power": "Energie zilnică de descărcare a bateriei",
+                "day_power": "Energie produsă pe zi",
+                "hour_power": "Energie produsă pe oră",
+                "month_power": "Energie produsă pe lună"
             }
         }
     }

@@ -48,6 +48,9 @@ The action `huawei_solar.get_alarms` does not need 'Elevate permissions' and doe
 Selecting an EMMA includes its mounted devices in `active`, where `equip_id` is the Modbus unit.
 In `history`, `equip_id` is a device-internal address (e.g. 4099, 4100 or 1 for the EMMA), so it cannot be used to match the two lists.
 
+The action `huawei_solar.get_performance_history` does not need 'Elevate permissions' either. It returns the inverter's hourly, daily or monthly yield, or daily battery charge or discharge.
+Choose a series and a date in the inverter's local calendar. Each point has a UTC timestamp and a value in kWh.
+
 ## Prerequisites
 
 **Connection**

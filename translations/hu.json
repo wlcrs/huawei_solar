@@ -1684,6 +1684,12 @@
         "parameter_configuration_not_enabled": {
             "message": "A paraméterkonfiguráció nincs engedélyezve a következőhöz: {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Olyan dátumot válasszon, amelynél a lekérdezés teljes időszaka 1970. január 1. és 2106. február 6. közé esik."
+        },
+        "performance_history_rejected": {
+            "message": "Az inverter elutasította a kiválasztott adatsort és időszakot (Modbus-hibakód: 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "A teljesítmény nem haladhatja meg a {max_power} W értéket."
         },
@@ -1795,6 +1801,24 @@
                 }
             },
             "name": "Riasztások lekérése"
+        },
+        "get_performance_history": {
+            "description": "Lekéri az inverter adatait egy időszakra. A lista minden eleme egy UTC szerinti időbélyeget, egy értéket és egy mértékegységet (kWh) tartalmaz. Az üres lista azt jelzi, hogy az inverter nem adott vissza adatokat.",
+            "fields": {
+                "date": {
+                    "description": "Válasszon egy dátumot az inverter helyi ideje szerint. Az óránkénti adatsorok a kiválasztott napot, a napi adatsorok a hónapot, a havi adatsorok pedig az évet fedik le.",
+                    "name": "Dátum"
+                },
+                "device_id": {
+                    "description": "Válassza ki az adatokat rögzítő invertert.",
+                    "name": "Inverter kiválasztása"
+                },
+                "series": {
+                    "description": "Válassza ki a mért energiamennyiséget és a rögzítés gyakoriságát.",
+                    "name": "Adatsor"
+                }
+            },
+            "name": "Korábbi energiaadatok lekérése"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Visszaállítja a maximális hálózati betáplálási teljesítménykorlátot",
@@ -1912,6 +1936,15 @@
             "options": {
                 "serial": "Soros",
                 "network": "Hálózati"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Az akkumulátor napi töltési energiája",
+                "battery_discharge_day_power": "Az akkumulátor napi kisütési energiája",
+                "day_power": "Napi energiatermelés",
+                "hour_power": "Óránkénti energiatermelés",
+                "month_power": "Havi energiatermelés"
             }
         }
     }

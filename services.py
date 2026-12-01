@@ -5,15 +5,16 @@ from __future__ import annotations
 import functools
 import logging
 import re
+from calendar import monthrange
 from collections.abc import Callable, Coroutine
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal, TypedDict, TypeVar
 
 import voluptuous as vol
 
 import homeassistant.helpers.config_validation as cv
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.const import ATTR_DATE, ATTR_DEVICE_ID, UnitOfEnergy
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -30,6 +31,7 @@ from huawei_solar import (
     FileNotReadyError,
     HistoryAlarm,
     HuaweiSolarDevice,
+    PerformanceRequestType,
     ReadException,
     RegisterName,
     SUN2000Device,
@@ -40,7 +42,7 @@ from huawei_solar import (
 from huawei_solar import (
     register_values as rv,
 )
-from huawei_solar.modbus_client import FILE_BUSY_EXCEPTION_CODES
+from huawei_solar.modbus_client import FILE_BUSY_EXCEPTION_CODES, MAX_U32
 from huawei_solar.register_definitions.periods import (
     ChargeDischargePeriod,
     ChargeFlag,
@@ -48,7 +50,7 @@ from huawei_solar.register_definitions.periods import (
     LG_RESU_TimeOfUsePeriod,
     PeakSettingPeriod,
 )
-from tmodbus.exceptions import IllegalFunctionError
+from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
 
 from .const import (
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -58,6 +60,7 @@ from .const import (
     SERVICE_FORCIBLE_DISCHARGE,
     SERVICE_FORCIBLE_DISCHARGE_SOC,
     SERVICE_GET_ALARMS,
+    SERVICE_GET_PERFORMANCE_HISTORY,
     SERVICE_RESET_MAXIMUM_FEED_GRID_POWER,
     SERVICE_SET_CAPACITY_CONTROL_PERIODS,
     SERVICE_SET_DI_ACTIVE_POWER_SCHEDULING,
@@ -86,6 +89,7 @@ DATA_DURATION = "duration"
 DATA_TARGET_SOC = "target_soc"
 DATA_PERIODS = "periods"
 DATA_HISTORY_DAYS = "history_days"
+DATA_SERIES = "series"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -197,9 +201,9 @@ def _get_device_data(
 
 @callback
 def _get_device_of_type_data[T](
-    call: ServiceCall, device_type: type[T]
+    call: ServiceCall, device_type: type[T], *, requires_write: bool = True
 ) -> HuaweiSolarDeviceData:
-    dd = _get_device_data(call)
+    dd = _get_device_data(call, requires_write=requires_write)
     if not isinstance(dd.device, device_type):
         raise ServiceValidationError(
             translation_domain=DOMAIN,
@@ -328,9 +332,11 @@ BATTERY_DEVICE_SCHEMA = DEVICE_SCHEMA
 
 
 @callback
-def get_inverter_data(call: ServiceCall) -> HuaweiSolarInverterData:
+def get_inverter_data(
+    call: ServiceCall, *, requires_write: bool = True
+) -> HuaweiSolarInverterData:
     """Return the HuaweiSolarBridge associated with the inverter device_id in the service call."""
-    dd = _get_device_of_type_data(call, SUN2000Device)
+    dd = _get_device_of_type_data(call, SUN2000Device, requires_write=requires_write)
     assert isinstance(dd, HuaweiSolarInverterData)
     return dd
 
@@ -340,6 +346,25 @@ def get_inverter_data(call: ServiceCall) -> HuaweiSolarInverterData:
 ###################################################
 
 INVERTER_DEVICE_SCHEMA = DEVICE_SCHEMA
+
+
+PERFORMANCE_HISTORY_PERIODS = {
+    PerformanceRequestType.HOUR_POWER: "day",
+    PerformanceRequestType.DAY_POWER: "month",
+    PerformanceRequestType.MONTH_POWER: "year",
+    PerformanceRequestType.BATTERY_CHARGE_DAY_POWER: "month",
+    PerformanceRequestType.BATTERY_DISCHARGE_DAY_POWER: "month",
+}
+
+PERFORMANCE_HISTORY_SCHEMA = DEVICE_SCHEMA.extend(
+    {
+        vol.Required(DATA_SERIES): vol.In(
+            [series.name.lower() for series in PERFORMANCE_HISTORY_PERIODS]
+        ),
+        vol.Required(ATTR_DATE): cv.date,
+    },
+    required=True,
+)
 
 
 FORCIBLE_CHARGE_BASE_SCHEMA = DEVICE_SCHEMA.extend(
@@ -558,6 +583,57 @@ async def get_alarms(service_call: ServiceCall) -> ServiceResponse:
     return {
         "active": [_alarm_response(alarm) for alarm in active],
         "history": [_alarm_response(alarm) for alarm in history],
+    }
+
+
+def _performance_history_window(day: date, period: str) -> tuple[int, int]:
+    """Return one inclusive calendar period in device-local wall-clock seconds."""
+    first = last = day
+    if period == "month":
+        first = day.replace(day=1)
+        last = day.replace(day=monthrange(day.year, day.month)[1])
+    elif period == "year":
+        first = day.replace(month=1, day=1)
+        last = day.replace(month=12, day=31)
+
+    # The wire format encodes the inverter's wall clock as if it were UTC.
+    # Passing these integers keeps the window independent of HA's time zone.
+    start = int(datetime.combine(first, time.min, UTC).timestamp())
+    end = int(datetime.combine(last, time(23, 59, 59), UTC).timestamp())
+    if start < 0 or end > MAX_U32:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="performance_history_date_out_of_range",
+        )
+    return start, end
+
+
+async def get_performance_history(service_call: ServiceCall) -> ServiceResponse:
+    """Read one period of the selected energy series from an inverter."""
+    inverter = get_inverter_data(service_call, requires_write=False).device
+    series = PerformanceRequestType[service_call.data[DATA_SERIES].upper()]
+    start, end = _performance_history_window(
+        service_call.data[ATTR_DATE], PERFORMANCE_HISTORY_PERIODS[series]
+    )
+    try:
+        points = await inverter.get_performance_data(series, start, end)
+    except ReadException as err:
+        if err.modbus_exception_code != IllegalDataValueError.error_code:
+            raise
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="performance_history_rejected",
+        ) from err
+
+    return {
+        "points": [
+            {
+                "timestamp": point.time.isoformat(),
+                "value": point.value,
+                "unit": UnitOfEnergy.KILO_WATT_HOUR,
+            }
+            for point in points
+        ]
     }
 
 
@@ -1092,5 +1168,13 @@ def async_setup_services(
         SERVICE_GET_ALARMS,
         _wrap_device_errors(get_alarms),
         schema=GET_ALARMS_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_PERFORMANCE_HISTORY,
+        _wrap_device_errors(get_performance_history),
+        schema=PERFORMANCE_HISTORY_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
