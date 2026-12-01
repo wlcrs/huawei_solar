@@ -218,7 +218,7 @@ async def async_setup_entry(
                         )
                     )
 
-        if isinstance(ucs.device, SChargerDevice):
+        if isinstance(ucs.device, SChargerDevice) and ucs.device.supports_random_delay:
             slave_entities.extend(
                 HuaweiSolarSwitchEntity(
                     ucs.configuration_update_coordinator,
@@ -709,7 +709,7 @@ def get_switch_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
                 descriptions.append(
                     ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION
                 )
-    elif isinstance(device, SChargerDevice):
+    elif isinstance(device, SChargerDevice) and device.supports_random_delay:
         descriptions.extend(CHARGER_SWITCH_DESCRIPTIONS)
     elif isinstance(device, SmartAcGunDevice):
         descriptions.extend(SMART_AC_GUN_SWITCH_DESCRIPTIONS)
