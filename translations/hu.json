@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Közvetlen akkumulátortöltés engedélyezése EMMA mellett",
                     "enable_parameter_configuration": "Haladó: jogosultságok emelése",
                     "host": "Hoszt",
                     "port": "Port",
                     "slave_ids": "Slave azonosítók: AUTO az automatikus felderítéshez, egyébként vesszővel elválasztott lista"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Emelt szintű jogosultság szükséges. Lehetővé teszi a kényszerített töltést a megadott töltöttségi szintig, valamint a kényszerített töltés vagy kisütés leállítását. Az EMMA felülbírálhatja ezeket a parancsokat."
                 }
             },
             "setup_serial": {

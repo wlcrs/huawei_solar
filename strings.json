@@ -84,10 +84,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Allow direct battery charging with EMMA",
                     "enable_parameter_configuration": "Advanced: elevate permissions",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "Slave IDs: AUTO for auto-discovery, otherwise a comma separated list"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Requires elevated permissions. Allows forcible charging to a target state of charge and stopping a running forcible charge or discharge. The EMMA may override these commands."
                 }
             },
             "setup_serial": {

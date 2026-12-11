@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Permitir la carga directa de la batería con EMMA",
                     "enable_parameter_configuration": "Avanzado: elevar permisos",
                     "host": "Equipo",
                     "port": "Puerto",
                     "slave_ids": "IDs esclavos (separados por comas)"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Requiere permisos elevados. Permite forzar la carga hasta un nivel de carga determinado y detener una carga forzada o una descarga forzada. EMMA puede tener prioridad sobre estas órdenes."
                 }
             },
             "setup_serial": {

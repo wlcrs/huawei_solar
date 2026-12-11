@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Tillåt direkt laddning av batteriet med EMMA",
                     "enable_parameter_configuration": "Avancerat: utöka behörigheter",
                     "host": "Värd",
                     "port": "Port",
                     "slave_ids": "Slav-ID: AUTO för automatisk upptäckt, annars en kommaseparerad lista"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Kräver utökad behörighet. Tillåter forcerad laddning till en angiven laddningsnivå och stopp av forcerad laddning eller urladdning. EMMA kan åsidosätta dessa kommandon."
                 }
             },
             "setup_serial": {

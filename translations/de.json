@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Direktes Laden der Batterie mit EMMA erlauben",
                     "enable_parameter_configuration": "Fortgeschritten: Berechtigungen erhöhen",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "Slave-IDs: AUTO für automatische Entdeckung, sonst eine kommaseparierte Liste"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Erfordert erweiterte Berechtigungen. Erlaubt die erzwungene Ladung bis zu einem Zielladestand und das Stoppen der Zwangs-Ladung oder -Entladung. Die EMMA kann diese Befehle übersteuern."
                 }
             },
             "setup_serial": {

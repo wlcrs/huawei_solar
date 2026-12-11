@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Permite încărcarea directă a bateriei cu EMMA",
                     "enable_parameter_configuration": "Avansat: ridicare permisiuni",
                     "host": "Gazdă",
                     "port": "Port",
                     "slave_ids": "ID-uri slave: AUTO pentru descoperire automată, altfel o listă separată prin virgulă"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Necesită permisiuni ridicate. Permite încărcarea forțată până la un nivel de încărcare prestabilit și oprirea încărcării sau descărcării forțate. EMMA poate avea prioritate față de aceste comenzi."
                 }
             },
             "setup_serial": {

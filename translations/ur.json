@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "EMMA کے ساتھ بیٹری کو براہ راست چارج کرنے کی اجازت دیں",
                     "enable_parameter_configuration": "ایڈوانسڈ: اجازتیں بلند کریں",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "سلیو آئی ڈیز: خودکار دریافت کے لیے AUTO، ورنہ کوما سے الگ کردہ فہرست"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "بلند سطح کی اجازتیں درکار ہیں۔ اس سے بیٹری کو چارج کی مقررہ سطح تک زبردستی چارج کرنے اور زبردستی چارج یا ڈسچارج روکنے کی اجازت ملتی ہے۔ EMMA کو ان کمانڈز پر فوقیت حاصل ہو سکتی ہے۔"
                 }
             },
             "setup_serial": {

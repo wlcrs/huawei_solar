@@ -83,10 +83,14 @@
             },
             "setup_network": {
                 "data": {
+                    "allow_direct_battery_control_with_emma": "Разрешить прямую зарядку батареи при наличии EMMA",
                     "enable_parameter_configuration": "Дополнительно: повысить права доступа",
                     "host": "Хост",
                     "port": "Порт",
                     "slave_ids": "Slave ID: AUTO для автообнаружения, иначе список, разделенный запятыми"
+                },
+                "data_description": {
+                    "allow_direct_battery_control_with_emma": "Требуются повышенные права. Позволяет выполнять принудительный заряд до заданного уровня заряда и останавливать принудительный заряд или разряд. EMMA может иметь приоритет над этими командами."
                 }
             },
             "setup_serial": {
