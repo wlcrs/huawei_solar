@@ -49,7 +49,6 @@ from huawei_solar.device.base import HuaweiSolarDevice, HuaweiSolarDeviceWithLog
 from huawei_solar.modbus_pdu import PermissionDeniedError
 
 from .const import (
-    CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA,
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_SLAVE_IDS,
@@ -357,17 +356,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
     for device_data in entry.runtime_data:
         if device_data.configuration_update_coordinator:
             await device_data.configuration_update_coordinator.async_request_refresh()
-
-    if (
-        isinstance(primary_device, EMMADevice)
-        and entry.data.get(CONF_ENABLE_PARAMETER_CONFIGURATION)
-        and entry.data.get(CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA, False)
-    ):
-        _LOGGER.warning(
-            "%s: EMMA battery opt-in enabled for forcible_charge_soc and "
-            "stop_forcible_charge. The EMMA may override these commands.",
-            entry.title,
-        )
 
     return True
 

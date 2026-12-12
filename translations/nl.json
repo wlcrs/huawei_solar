@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Direct opladen van de batterij met EMMA toestaan",
                     "enable_parameter_configuration": "Geavanceerd: Verhoog rechten",
                     "host": "Host",
                     "port": "Poort",
                     "slave_ids": "Slave-IDs: AUTO voor automatische ontdekking, anders een door komma's gescheiden lijst"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Vereist verhoogde rechten. Hiermee kun je geforceerd laden tot een ingesteld ladingsniveau en geforceerd laden of ontladen stoppen. De EMMA kan voorrang krijgen op deze opdrachten."
                 }
             },
             "setup_serial": {
@@ -1654,6 +1650,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "De maximale duur is {max_duration} minuten."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "Geforceerd laden wordt niet ondersteund zolang de ESS-regelmodus van de EMMA {mode} is."
         },
         "emma_no_direct_battery_control": {
             "message": "Directe batterijbediening wordt niet ondersteund als er een EMMA aanwezig is. Configureer TOU-periodes op het EMMA-apparaat."

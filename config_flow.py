@@ -46,7 +46,6 @@ from huawei_solar.exceptions import DeviceDetectionError
 from huawei_solar.modbus_client import create_scan_rtu_client, create_scan_tcp_client
 
 from .const import (
-    CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA,
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_SLAVE_IDS,
@@ -526,7 +525,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     _password: str | None = None
 
     _elevated_permissions = False
-    _allow_direct_battery_control = False
 
     # Only used in reauth flows:
     _reauth_entry: config_entries.ConfigEntry | None = None
@@ -609,9 +607,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._elevated_permissions = entry_data.get(
             CONF_ENABLE_PARAMETER_CONFIGURATION, False
         )
-        self._allow_direct_battery_control = entry_data.get(
-            CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA, False
-        )
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -684,8 +679,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # Serial devices don't need login; drop credentials from any previous TCP setup
         self._username = None
         self._password = None
-        # An EMMA is only reachable over the network
-        self._allow_direct_battery_control = False
 
         errors = {}
 
@@ -993,10 +986,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._serial_port = None
             self._baudrate = None
             self._elevated_permissions = user_input[CONF_ENABLE_PARAMETER_CONFIGURATION]
-            self._allow_direct_battery_control = (
-                self._elevated_permissions
-                and user_input[CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA]
-            )
 
             slave_ids_input = user_input[CONF_SLAVE_IDS].strip().upper()
             if slave_ids_input == "AUTO":
@@ -1026,10 +1015,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(
                         CONF_ENABLE_PARAMETER_CONFIGURATION,
                         default=self._elevated_permissions,
-                    ): bool,
-                    vol.Required(
-                        CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA,
-                        default=self._allow_direct_battery_control,
                     ): bool,
                 }
             ),
@@ -1335,7 +1320,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             CONF_BAUDRATE: self._baudrate or DEFAULT_BAUDRATE,
             CONF_SLAVE_IDS: self._slave_ids,
             CONF_ENABLE_PARAMETER_CONFIGURATION: self._elevated_permissions,
-            CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA: self._allow_direct_battery_control,
             CONF_USERNAME: self._username,
             CONF_PASSWORD: self._password,
         }

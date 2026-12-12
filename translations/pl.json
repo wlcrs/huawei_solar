@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Zezwalaj na bezpośrednie ładowanie akumulatora z EMMA",
                     "enable_parameter_configuration": "Zaawansowane: podnieś uprawnienia",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "Slave ID: AUTO dla autowykrywania lub lista rozdzielona przecinkami"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Wymaga podwyższonych uprawnień. Umożliwia wymuszenie ładowania do zadanego poziomu naładowania oraz zatrzymanie wymuszenia ładowania lub rozładowania. EMMA może mieć pierwszeństwo przed tymi poleceniami."
                 }
             },
             "setup_serial": {
@@ -1641,6 +1637,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "Maksymalny czas trwania to {max_duration} minut."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "Wymuszenie ładowania nie jest obsługiwane, dopóki tryb sterowania ESS urządzenia EMMA to {mode}."
         },
         "emma_no_direct_battery_control": {
             "message": "Bezpośrednia kontrola akumulatora nie jest obsługiwana, gdy obecny jest EMMA. Skonfiguruj okresy TOU na urządzeniu EMMA."

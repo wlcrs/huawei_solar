@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Allow direct battery charging with EMMA",
                     "enable_parameter_configuration": "Advanced: elevate permissions",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "Slave IDs: AUTO for auto-discovery, otherwise a comma separated list"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Requires elevated permissions. Allows forcible charging to a target state of charge and stopping a running forcible charge or discharge. The EMMA may override these commands."
                 }
             },
             "setup_serial": {
@@ -1641,6 +1637,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "Maximum duration is {max_duration} minutes."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "Forcible charging is not supported while the EMMA's ESS control mode is {mode}."
         },
         "emma_no_direct_battery_control": {
             "message": "Direct battery control is not supported when an EMMA is present. Please configure TOU periods on the EMMA device."

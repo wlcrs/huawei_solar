@@ -14,7 +14,6 @@ DEFAULT_BAUDRATE = 9600
 
 CONF_SLAVE_IDS = "slave_ids"
 CONF_ENABLE_PARAMETER_CONFIGURATION = "enable_parameter_configuration"
-CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA = "allow_direct_battery_control_with_emma"
 CONF_BAUDRATE = "baudrate"
 
 INVERTER_UPDATE_INTERVAL = timedelta(seconds=30)

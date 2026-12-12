@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Разрешаване на директно зареждане на батерията с EMMA",
                     "enable_parameter_configuration": "Разширени: повишаване на правата",
                     "host": "Хост",
                     "port": "Порт",
                     "slave_ids": "Slave ID-та: AUTO за автоматично откриване, иначе списък, разделен със запетайки"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Изисква повишени права. Позволява принудително зареждане до зададено ниво на заряд и спиране на принудителното зареждане или разреждане. EMMA може да има приоритет пред тези команди."
                 }
             },
             "setup_serial": {
@@ -1641,6 +1637,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "Максималната продължителност е {max_duration} минути."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "Принудителното зареждане не се поддържа, докато режимът за управление на ESS на EMMA е {mode}."
         },
         "emma_no_direct_battery_control": {
             "message": "Директното управление на батерията не се поддържа, когато има наличен EMMA. Моля, конфигурирайте TOU периодите на устройството EMMA."

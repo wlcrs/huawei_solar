@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Permitir la carga directa de la batería con EMMA",
                     "enable_parameter_configuration": "Avanzado: elevar permisos",
                     "host": "Equipo",
                     "port": "Puerto",
                     "slave_ids": "IDs esclavos: AUTO para autodescubrimiento, de lo contrario una lista separada por comas"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Requiere permisos elevados. Permite forzar la carga hasta un nivel de carga determinado y detener una carga forzada o una descarga forzada. EMMA puede tener prioridad sobre estas órdenes."
                 }
             },
             "setup_serial": {
@@ -1641,6 +1637,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "La duración máxima es de {max_duration} minutos."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "La carga forzada no es compatible mientras el modo de control ESS del EMMA sea {mode}."
         },
         "emma_no_direct_battery_control": {
             "message": "El control directo de la batería no es compatible cuando hay un EMMA presente. Por favor, configura los periodos TOU en el dispositivo EMMA."

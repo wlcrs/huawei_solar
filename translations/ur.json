@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "EMMA کے ساتھ بیٹری کو براہ راست چارج کرنے کی اجازت دیں",
                     "enable_parameter_configuration": "ایڈوانسڈ: اجازتیں بلند کریں",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "سلیو آئی ڈیز: خودکار دریافت کے لیے AUTO، ورنہ کوما سے الگ کردہ فہرست"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "بلند سطح کی اجازتیں درکار ہیں۔ اس سے بیٹری کو چارج کی مقررہ سطح تک زبردستی چارج کرنے اور زبردستی چارج یا ڈسچارج روکنے کی اجازت ملتی ہے۔ EMMA کو ان کمانڈز پر فوقیت حاصل ہو سکتی ہے۔"
                 }
             },
             "setup_serial": {
@@ -1642,6 +1638,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "زیادہ سے زیادہ دورانیہ {max_duration} منٹ ہے۔"
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "جب تک EMMA کا ESS کنٹرول موڈ {mode} ہے، زبردستی چارج کرنا تعاون یافتہ نہیں ہے۔"
         },
         "emma_no_direct_battery_control": {
             "message": "جب EMMA موجود ہو تو براہ راست بیٹری کنٹرول کی سہولت دستیاب نہیں ہے۔ براہ کرم EMMA ڈیوائس پر TOU اوقات ترتیب دیں۔"

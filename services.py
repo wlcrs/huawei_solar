@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from huawei_solar import (
+    DecodeError,
     EMMADevice,
     HuaweiSolarDevice,
     RegisterName,
@@ -37,7 +38,6 @@ from huawei_solar.register_definitions.periods import (
 )
 
 from .const import (
-    CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     DOMAIN,
     SERVICE_FORCIBLE_CHARGE,
@@ -219,13 +219,9 @@ def _get_battery_device_data(call: ServiceCall) -> HuaweiSolarInverterData:
         if not dd.connected_energy_storage["identifiers"].isdisjoint(
             device_entry.identifiers
         ):
-            if isinstance(dd.device.primary_device, EMMADevice) and not (
-                entry.data.get(CONF_ALLOW_DIRECT_BATTERY_CONTROL_WITH_EMMA, False)
-                and call.service
-                in (
-                    SERVICE_FORCIBLE_CHARGE_SOC,
-                    SERVICE_STOP_FORCIBLE_CHARGE,
-                )
+            if isinstance(dd.device.primary_device, EMMADevice) and (
+                call.service
+                not in (SERVICE_FORCIBLE_CHARGE_SOC, SERVICE_STOP_FORCIBLE_CHARGE)
             ):
                 raise ServiceValidationError(
                     translation_domain=DOMAIN,
@@ -484,6 +480,35 @@ def _request_configuration_refresh(
     )
 
 
+# EMMA ESS control modes in which a forcible charge has been tested on a real plant
+EMMA_ESS_CONTROL_MODES_ALLOWING_FORCIBLE_CHARGE = frozenset(
+    {
+        rv.EmmaEssControlMode.MAXIMUM_SELF_CONSUMPTION,
+        rv.EmmaEssControlMode.TIME_OF_USE,
+    }
+)
+
+
+async def _validate_emma_ess_control_mode(dd: HuaweiSolarInverterData) -> None:
+    """Refuse a forcible charge behind an EMMA unless its ESS control mode is a tested one."""
+    primary_device = dd.device.primary_device
+    if not isinstance(primary_device, EMMADevice):
+        return
+
+    try:
+        mode = (await primary_device.get(rn.EMMA_ESS_CONTROL_MODE)).value
+    except DecodeError:
+        mode = None
+    if mode not in EMMA_ESS_CONTROL_MODES_ALLOWING_FORCIBLE_CHARGE:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="emma_ess_control_mode_not_supported",
+            translation_placeholders={
+                "mode": mode.name.lower() if mode is not None else "unknown",
+            },
+        )
+
+
 async def _async_start_forcible_charge_discharge(
     service_call: ServiceCall,
     *,
@@ -496,6 +521,8 @@ async def _async_start_forcible_charge_discharge(
 ) -> None:
     """Start a forcible charge or discharge on the battery."""
     dd = get_battery_device_data(service_call)
+    # Behind an EMMA only forcible_charge_soc gets this far
+    await _validate_emma_ess_control_mode(dd)
     power = await _validate_power_value(
         service_call.data[DATA_POWER], dd, max_power_register
     )

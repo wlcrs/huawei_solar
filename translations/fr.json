@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Autoriser la charge directe de la batterie avec EMMA",
                     "enable_parameter_configuration": "Avancé : élever les permissions",
                     "host": "Hôte",
                     "port": "Port",
                     "slave_ids": "ID d'esclaves : AUTO pour la découverte automatique, sinon une liste séparée par des virgules"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Nécessite d’élever les permissions. Permet de forcer la charge jusqu’à un niveau de charge défini et d’arrêter une charge forcée ou une décharge forcée. EMMA peut passer outre ces commandes."
                 }
             },
             "setup_serial": {
@@ -1641,6 +1637,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "La durée maximale est de {max_duration} minutes."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "La charge forcée n'est pas prise en charge tant que le mode de contrôle ESS de l'EMMA est {mode}."
         },
         "emma_no_direct_battery_control": {
             "message": "Le contrôle direct de la batterie n'est pas pris en charge lorsqu'une EMMA est présente. Veuillez configurer les périodes TOU sur l'appareil EMMA."

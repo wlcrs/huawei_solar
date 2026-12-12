@@ -83,14 +83,10 @@
             },
             "setup_network": {
                 "data": {
-                    "allow_direct_battery_control_with_emma": "Direktes Laden der Batterie mit EMMA erlauben",
                     "enable_parameter_configuration": "Fortgeschritten: Berechtigungen erhöhen",
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "Slave-IDs: AUTO für automatische Entdeckung, sonst eine kommaseparierte Liste"
-                },
-                "data_description": {
-                    "allow_direct_battery_control_with_emma": "Erfordert erweiterte Berechtigungen. Erlaubt die erzwungene Ladung bis zu einem Zielladestand und das Stoppen der Zwangs-Ladung oder -Entladung. Die EMMA kann diese Befehle übersteuern."
                 }
             },
             "setup_serial": {
@@ -1641,6 +1637,9 @@
         },
         "duration_exceeds_maximum": {
             "message": "Die maximale Dauer beträgt {max_duration} Minuten."
+        },
+        "emma_ess_control_mode_not_supported": {
+            "message": "Erzwungene Ladung wird nicht unterstützt, solange der ESS-Steuermodus der EMMA {mode} ist."
         },
         "emma_no_direct_battery_control": {
             "message": "Direkte Batteriesteuerung wird nicht unterstützt, wenn eine EMMA vorhanden ist. Bitte TOU-Zeiten auf dem EMMA-Gerät konfigurieren."
