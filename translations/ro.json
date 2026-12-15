@@ -1638,9 +1638,6 @@
         "duration_exceeds_maximum": {
             "message": "Durata maximă este de {max_duration} minute."
         },
-        "emma_ess_control_mode_not_supported": {
-            "message": "Încărcarea forțată nu este acceptată cât timp modul de control ESS al EMMA este {mode}."
-        },
         "emma_no_direct_battery_control": {
             "message": "Controlul direct al bateriei nu este acceptat când este prezent un EMMA. Vă rugăm să configurați perioadele TOU pe dispozitivul EMMA."
         },

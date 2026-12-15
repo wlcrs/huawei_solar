@@ -1651,9 +1651,6 @@
         "duration_exceeds_maximum": {
             "message": "De maximale duur is {max_duration} minuten."
         },
-        "emma_ess_control_mode_not_supported": {
-            "message": "Geforceerd laden wordt niet ondersteund zolang de ESS-regelmodus van de EMMA {mode} is."
-        },
         "emma_no_direct_battery_control": {
             "message": "Directe batterijbediening wordt niet ondersteund als er een EMMA aanwezig is. Configureer TOU-periodes op het EMMA-apparaat."
         },

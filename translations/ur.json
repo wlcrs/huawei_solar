@@ -1639,9 +1639,6 @@
         "duration_exceeds_maximum": {
             "message": "زیادہ سے زیادہ دورانیہ {max_duration} منٹ ہے۔"
         },
-        "emma_ess_control_mode_not_supported": {
-            "message": "جب تک EMMA کا ESS کنٹرول موڈ {mode} ہے، زبردستی چارج کرنا تعاون یافتہ نہیں ہے۔"
-        },
         "emma_no_direct_battery_control": {
             "message": "جب EMMA موجود ہو تو براہ راست بیٹری کنٹرول کی سہولت دستیاب نہیں ہے۔ براہ کرم EMMA ڈیوائس پر TOU اوقات ترتیب دیں۔"
         },

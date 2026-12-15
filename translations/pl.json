@@ -1638,9 +1638,6 @@
         "duration_exceeds_maximum": {
             "message": "Maksymalny czas trwania to {max_duration} minut."
         },
-        "emma_ess_control_mode_not_supported": {
-            "message": "Wymuszenie ładowania nie jest obsługiwane, dopóki tryb sterowania ESS urządzenia EMMA to {mode}."
-        },
         "emma_no_direct_battery_control": {
             "message": "Bezpośrednia kontrola akumulatora nie jest obsługiwana, gdy obecny jest EMMA. Skonfiguruj okresy TOU na urządzeniu EMMA."
         },

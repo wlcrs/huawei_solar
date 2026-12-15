@@ -1638,9 +1638,6 @@
         "duration_exceeds_maximum": {
             "message": "Maximal varaktighet är {max_duration} minuter."
         },
-        "emma_ess_control_mode_not_supported": {
-            "message": "Tvingad laddning stöds inte när EMMA:s ESS-styrläge är {mode}."
-        },
         "emma_no_direct_battery_control": {
             "message": "Direkt batteristyrning stöds inte när en EMMA är närvarande. Konfigurera TOU-perioder på EMMA-enheten."
         },

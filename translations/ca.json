@@ -1640,9 +1640,6 @@
         "duration_exceeds_maximum": {
             "message": "La durada màxima és de {max_duration} minuts."
         },
-        "emma_ess_control_mode_not_supported": {
-            "message": "La càrrega forçada no és compatible mentre el mode de control ESS de l'EMMA sigui {mode}."
-        },
         "emma_no_direct_battery_control": {
             "message": "El control directe de la bateria no és compatible quan hi ha un EMMA present. Si us plau, configura els períodes TOU al dispositiu EMMA."
         },
