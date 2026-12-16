@@ -215,30 +215,13 @@ def _get_battery_device_data(call: ServiceCall) -> HuaweiSolarInverterData:
         if not dd.connected_energy_storage:
             continue
         assert "identifiers" in dd.connected_energy_storage
-        for identifier in dd.connected_energy_storage["identifiers"]:
-            for device_identifier in device_entry.identifiers:
-                if identifier == device_identifier:
-                    if isinstance(dd.device.primary_device, EMMADevice):
-                        raise ServiceValidationError(
-                            translation_domain=DOMAIN,
-                            translation_key="emma_no_direct_battery_control",
-                            translation_placeholders={
-                                "device_id": _get_call_device_id(call),
-                            },
-                        )
-                    if dd.device.battery_type == rv.StorageProductModel.NONE:
-                        raise ServiceValidationError(
-                            translation_domain=DOMAIN,
-                            translation_key="no_battery_connected",
-                            translation_placeholders={
-                                "device_id": _get_call_device_id(call),
-                            },
-                        )
-                    return dd
         if not dd.connected_energy_storage["identifiers"].isdisjoint(
             device_entry.identifiers
         ):
-            if isinstance(dd.device.primary_device, EMMADevice):
+            if isinstance(dd.device.primary_device, EMMADevice) and (
+                call.service
+                not in (SERVICE_FORCIBLE_CHARGE_SOC, SERVICE_STOP_FORCIBLE_CHARGE)
+            ):
                 raise ServiceValidationError(
                     translation_domain=DOMAIN,
                     translation_key="emma_no_direct_battery_control",
