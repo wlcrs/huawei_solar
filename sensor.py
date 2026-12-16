@@ -46,7 +46,7 @@ from huawei_solar import (
 from huawei_solar import (
     register_values as rv,
 )
-from huawei_solar.files import OptimizerRunningStatus
+from huawei_solar.files import OptimizerRunningStatus, OptimizerSystemInformation
 from huawei_solar.register_definitions.periods import (
     HUAWEI_LUNA2000_TimeOfUsePeriod,
     LG_RESU_TimeOfUsePeriod,
@@ -1410,6 +1410,15 @@ def create_sun2000_entities(
             )
             for optimizer_id, device_info in optimizer_device_infos.items()
             for entity_description in OPTIMIZER_DETAIL_SENSOR_DESCRIPTIONS
+        )
+        system_infos = ucs.optimizer_system_infos or {}
+        entities_to_add.extend(
+            HuaweiSolarOptimizerInfoSensorEntity(
+                entity_description, system_infos[optimizer_id], device_info
+            )
+            for optimizer_id, device_info in optimizer_device_infos.items()
+            if optimizer_id in system_infos
+            for entity_description in OPTIMIZER_INFO_SENSOR_DESCRIPTIONS
         )
 
     return entities_to_add
@@ -3291,6 +3300,39 @@ class HuaweiSolarOptimizerSensorEntity(
 
         else:
             self._attr_native_value = None
+
+
+OPTIMIZER_INFO_SENSOR_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
+    SensorEntityDescription(
+        key="string_number",
+        translation_key="optimizer_string_number",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="optimizer_address",
+        translation_key="optimizer_address",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+)
+
+
+class HuaweiSolarOptimizerInfoSensorEntity(SensorEntity):
+    """Static optimizer data from the Optimizer System Information file (0x45), read once during setup."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(
+        self,
+        description: SensorEntityDescription,
+        system_info: OptimizerSystemInformation,
+        device_info: DeviceInfo,
+    ) -> None:
+        """Create the entity from the optimizer's system information."""
+        self.entity_description = description
+        self._attr_device_info = device_info
+        self._attr_unique_id = f"{device_info['name']}_{description.key}"
+        self._attr_native_value = getattr(system_info, description.key)
 
 
 def get_pv_entity_descriptions(count: int) -> list[HuaweiSolarSensorEntityDescription]:

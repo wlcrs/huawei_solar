@@ -30,6 +30,7 @@ from huawei_solar import (
 from huawei_solar import (
     register_values as rv,
 )
+from huawei_solar.files import OptimizerSystemInformation
 from huawei_solar.modbus_pdu import PermissionDeniedError
 
 from .const import DOMAIN
@@ -66,6 +67,7 @@ class HuaweiSolarInverterData(HuaweiSolarDeviceData):
     power_meter_update_coordinator: HuaweiSolarUpdateCoordinator | None
     energy_storage_update_coordinator: HuaweiSolarUpdateCoordinator | None
     optimizer_update_coordinator: HuaweiSolarOptimizerUpdateCoordinator | None
+    optimizer_system_infos: dict[int, OptimizerSystemInformation] | None = None
 
 
 type HuaweiSolarConfigEntry = ConfigEntry[list[HuaweiSolarDeviceData]]

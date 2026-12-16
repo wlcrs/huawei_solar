@@ -1561,6 +1561,12 @@
             "total_supply_from_grid": {
                 "name": "Total supply from grid"
             },
+            "optimizer_address": {
+                "name": "Optimizer address"
+            },
+            "optimizer_string_number": {
+                "name": "String number"
+            },
             "voltage_to_ground": {
                 "name": "Voltage to ground"
             },

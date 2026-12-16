@@ -1561,6 +1561,12 @@
             "total_supply_from_grid": {
                 "name": "Gesamter Netzbezug"
             },
+            "optimizer_address": {
+                "name": "Optimierer-Adresse"
+            },
+            "optimizer_string_number": {
+                "name": "String-Nummer"
+            },
             "voltage_to_ground": {
                 "name": "Spannung zu Erde"
             },
