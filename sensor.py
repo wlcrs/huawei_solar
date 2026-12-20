@@ -1,7 +1,7 @@
 """Support for Huawei inverter monitoring API."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from huawei_solar import (
@@ -72,6 +72,12 @@ class HuaweiSolarSensorEntityDescription(
 
     value_conversion_function: Callable[[Any], str] | None = None
 
+    # If set, the value of this sensor is calculated as the sum of these registers
+    # instead of being read from the register in `key`. This is used for the combined
+    # battery energy counters, which are unreliable on some inverters, while the
+    # counters of the individual battery units are correct.
+    sum_of_keys: tuple[rn.RegisterName, ...] | None = None
+
     def __post_init__(self) -> None:
         """Defaults the translation_key to the sensor key."""
 
@@ -87,6 +93,8 @@ class HuaweiSolarSensorEntityDescription(
     @property
     def context(self) -> HuaweiSolarEntityContext:
         """Context used by DataUpdateCoordinator."""
+        if self.sum_of_keys:
+            return {"register_names": list(self.sum_of_keys)}
         return {"register_names": [rn.RegisterName(self.key.split("#")[0])]}
 
 
@@ -733,6 +741,7 @@ BATTERIES_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = 
 BATTERIES_ENERGY_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
     HuaweiSolarSensorEntityDescription(
         key=rn.STORAGE_TOTAL_CHARGE,
+        sum_of_keys=(rn.STORAGE_UNIT_1_TOTAL_CHARGE, rn.STORAGE_UNIT_2_TOTAL_CHARGE),
         icon="mdi:battery-plus-variant",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         state_class=SensorStateClass.TOTAL,
@@ -740,6 +749,7 @@ BATTERIES_ENERGY_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, 
     ),
     HuaweiSolarSensorEntityDescription(
         key=rn.STORAGE_TOTAL_DISCHARGE,
+        sum_of_keys=(rn.STORAGE_UNIT_1_TOTAL_DISCHARGE, rn.STORAGE_UNIT_2_TOTAL_DISCHARGE),
         icon="mdi:battery-minus-variant",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         state_class=SensorStateClass.TOTAL,
@@ -1306,14 +1316,27 @@ async def create_sun2000_entities(
         )
 
         if ucs.device.battery_type != rv.StorageProductModel.LG_RESU:
-            entities_to_add.extend(
-                HuaweiSolarSensorEntity(
-                    ucs.energy_storage_update_coordinator,
-                    entity_description,
-                    ucs.connected_energy_storage,
+            for entity_description in BATTERIES_ENERGY_SENSOR_DESCRIPTIONS:
+                if entity_description.sum_of_keys:
+                    # Only sum the battery units that are actually present.
+                    # Without a battery unit 1, read the register of the key itself.
+                    if not ucs.battery_1:
+                        sum_of_keys = None
+                    elif ucs.battery_2:
+                        sum_of_keys = entity_description.sum_of_keys
+                    else:
+                        sum_of_keys = entity_description.sum_of_keys[:1]
+                    entity_description = replace(
+                        entity_description, sum_of_keys=sum_of_keys
+                    )
+
+                entities_to_add.append(
+                    HuaweiSolarSensorEntity(
+                        ucs.energy_storage_update_coordinator,
+                        entity_description,
+                        ucs.connected_energy_storage,
+                    )
                 )
-                for entity_description in BATTERIES_ENERGY_SENSOR_DESCRIPTIONS
-            )
 
         if ucs.configuration_update_coordinator:
             if (
@@ -2560,8 +2583,20 @@ class HuaweiSolarSensorEntity(
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        if self.coordinator.data and self._register_key in self.coordinator.data:
-            value = self.coordinator.data[self._register_key].value
+        data = self.coordinator.data
+        sum_of_keys = self.entity_description.sum_of_keys
+
+        if sum_of_keys:
+            if data and all(key in data for key in sum_of_keys):
+                self._attr_native_value = round(
+                    sum(data[key].value for key in sum_of_keys), 2
+                )
+                self._attr_available = True
+            else:
+                self._attr_available = False
+                self._attr_native_value = None
+        elif data and self._register_key in data:
+            value = data[self._register_key].value
 
             if self.entity_description.value_conversion_function:
                 value = self.entity_description.value_conversion_function(value)
