@@ -3109,7 +3109,7 @@ class HuaweiSolarOptimizerSensorEntity(
         self.optimizer_id = optimizer_id
 
         self._attr_device_info = device_info
-        self._attr_unique_id = f"{device_info['name']}_{description.key}"
+        self._attr_unique_id = f"{device_info.name}_{description.key}"
         self._attr_available = False
 
     @property

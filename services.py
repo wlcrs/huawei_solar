@@ -142,8 +142,9 @@ def _get_device_data(
 
     device_datas: list[HuaweiSolarDeviceData] = entry.runtime_data[DATA_DEVICE_DATAS]
     for dd in device_datas:
-        assert "identifiers" in dd.device_info
-        for identifier in dd.device_info["identifiers"]:
+        identifiers = dd.device_info.identifiers
+        assert identifiers is not None
+        for identifier in identifiers:
             for device_identifier in device_entry.identifiers:
                 if identifier == device_identifier:
                     return dd
@@ -195,8 +196,9 @@ def _get_battery_device_data(call: ServiceCall) -> HuaweiSolarInverterData:
             continue
         if not dd.connected_energy_storage:
             continue
-        assert "identifiers" in dd.connected_energy_storage
-        for identifier in dd.connected_energy_storage["identifiers"]:
+        identifiers = dd.connected_energy_storage.identifiers
+        assert identifiers is not None
+        for identifier in identifiers:
             for device_identifier in device_entry.identifiers:
                 if identifier == device_identifier:
                     return dd
