@@ -422,7 +422,7 @@ async def async_remove_config_entry_device(
 
     active_identifiers: set[tuple[str, str]] = set()
     for dd in config_entry.runtime_data[DATA_DEVICE_DATAS]:
-        active_identifiers.update(dd.device_info.get("identifiers", ()))
+        active_identifiers.update(dd.device_info.identifiers or ())
         if isinstance(dd, HuaweiSolarInverterData):
             for device_info in (
                 dd.power_meter,
@@ -431,10 +431,10 @@ async def async_remove_config_entry_device(
                 dd.battery_2,
             ):
                 if device_info is not None:
-                    active_identifiers.update(device_info.get("identifiers", ()))
+                    active_identifiers.update(device_info.identifiers or ())
             if dd.optimizer_update_coordinator and dd.optimizer_device_infos:
                 for opt_device_info in dd.optimizer_device_infos.values():
-                    active_identifiers.update(opt_device_info.get("identifiers", ()))
+                    active_identifiers.update(opt_device_info.identifiers or ())
 
     return active_identifiers.isdisjoint(device_entry.identifiers)
 
@@ -521,7 +521,7 @@ async def _setup_inverter_device_data(
             },
             translation_key="connected_energy_storage",
             model="Batteries",
-            manufacturer=inverter_device_info.get("manufacturer"),
+            manufacturer=inverter_device_info.manufacturer,
             via_device_id=ha_device.id,
         )
 
