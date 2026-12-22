@@ -390,7 +390,8 @@
                     "power_limited_percent": "Power limited (%)",
                     "power_limited_watt": "Power limited (W)",
                     "zero_power": "Zero power grid connection",
-                    "di_active_scheduling": "DI active scheduling"
+                    "di_active_scheduling": "DI active scheduling",
+                    "remote_output_control": "Remote output control"
                 }
             },
             "active_power_external_energy": {

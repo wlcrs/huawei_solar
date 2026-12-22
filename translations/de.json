@@ -390,7 +390,8 @@
                     "power_limited_percent": "Leistungsbegrenzung (%)",
                     "power_limited_watt": "Leistungsbegrenzung (W)",
                     "zero_power": "Nulleinspeisung",
-                    "di_active_scheduling": "DI-Wirkleistungssteuerung"
+                    "di_active_scheduling": "DI-Wirkleistungssteuerung",
+                    "remote_output_control": "Fernsteuerung der Ausgangsleistung"
                 }
             },
             "active_power_external_energy": {

@@ -390,7 +390,8 @@
                     "power_limited_percent": "Vermogen beperkt (%)",
                     "power_limited_watt": "Vermogen beperkt (W)",
                     "zero_power": "Geen teruglevering",
-                    "di_active_scheduling": "DI actieve planning"
+                    "di_active_scheduling": "DI actieve planning",
+                    "remote_output_control": "Regeling van het uitgangsvermogen op afstand"
                 }
             },
             "active_power_external_energy": {

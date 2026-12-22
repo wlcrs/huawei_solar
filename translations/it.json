@@ -390,7 +390,8 @@
                     "power_limited_percent": "Potenza limitata (%)",
                     "power_limited_watt": "Potenza limitata (W)",
                     "zero_power": "Immissione zero",
-                    "di_active_scheduling": "Pianificazione attiva DI"
+                    "di_active_scheduling": "Pianificazione attiva DI",
+                    "remote_output_control": "Controllo remoto della potenza di uscita"
                 }
             },
             "active_power_external_energy": {

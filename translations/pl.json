@@ -390,7 +390,8 @@
                     "power_limited_percent": "Ograniczenie mocy (%)",
                     "power_limited_watt": "Ograniczenie mocy (W)",
                     "zero_power": "Zerowy eksport do sieci",
-                    "di_active_scheduling": "Aktywne harmonogramowanie DI"
+                    "di_active_scheduling": "Aktywne harmonogramowanie DI",
+                    "remote_output_control": "Zdalne sterowanie mocą wyjściową"
                 }
             },
             "active_power_external_energy": {

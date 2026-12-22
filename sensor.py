@@ -3177,6 +3177,7 @@ class HuaweiSolarActivePowerControlModeEntity(
                 "power_limited_watt",
                 "zero_power",
                 "di_active_scheduling",
+                "remote_output_control",
             ],
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
@@ -3214,6 +3215,8 @@ class HuaweiSolarActivePowerControlModeEntity(
                 value = "zero_power"
             elif mode == rv.ActivePowerControlMode.DI_ACTIVE_SCHEDULING:
                 value = "di_active_scheduling"
+            elif mode == rv.ActivePowerControlMode.REMOTE_OUTPUT_CONTROL:
+                value = "remote_output_control"
             else:
                 value = None
 

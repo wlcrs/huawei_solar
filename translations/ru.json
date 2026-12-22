@@ -390,7 +390,8 @@
                     "power_limited_percent": "Ограничение мощности (%)",
                     "power_limited_watt": "Ограничение мощности (Вт)",
                     "zero_power": "Нулевой экспорт в сеть",
-                    "di_active_scheduling": "Активное планирование DI"
+                    "di_active_scheduling": "Активное планирование DI",
+                    "remote_output_control": "Дистанционное управление выходной мощностью"
                 }
             },
             "active_power_external_energy": {
