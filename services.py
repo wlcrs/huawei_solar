@@ -6,6 +6,7 @@ import functools
 import logging
 import re
 from collections.abc import Callable, Coroutine
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, TypedDict, TypeVar
 
 import voluptuous as vol
@@ -13,12 +14,23 @@ import voluptuous as vol
 import homeassistant.helpers.config_validation as cv
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_DEVICE_ID
-from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util.json import JsonObjectType
 from huawei_solar import (
+    ActiveAlarm,
     EMMADevice,
+    FileNotReadyError,
+    HistoryAlarm,
     HuaweiSolarDevice,
+    ReadException,
     RegisterName,
     SUN2000Device,
 )
@@ -28,6 +40,7 @@ from huawei_solar import (
 from huawei_solar import (
     register_values as rv,
 )
+from huawei_solar.modbus_client import FILE_BUSY_EXCEPTION_CODES
 from huawei_solar.register_definitions.periods import (
     ChargeDischargePeriod,
     ChargeFlag,
@@ -35,6 +48,7 @@ from huawei_solar.register_definitions.periods import (
     LG_RESU_TimeOfUsePeriod,
     PeakSettingPeriod,
 )
+from tmodbus.exceptions import IllegalFunctionError
 
 from .const import (
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -43,6 +57,7 @@ from .const import (
     SERVICE_FORCIBLE_CHARGE_SOC,
     SERVICE_FORCIBLE_DISCHARGE,
     SERVICE_FORCIBLE_DISCHARGE_SOC,
+    SERVICE_GET_ALARMS,
     SERVICE_RESET_MAXIMUM_FEED_GRID_POWER,
     SERVICE_SET_CAPACITY_CONTROL_PERIODS,
     SERVICE_SET_DI_ACTIVE_POWER_SCHEDULING,
@@ -70,7 +85,7 @@ DATA_POWER_PERCENTAGE = "power_percentage"
 DATA_DURATION = "duration"
 DATA_TARGET_SOC = "target_soc"
 DATA_PERIODS = "periods"
-
+DATA_HISTORY_DAYS = "history_days"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,6 +119,8 @@ def _get_call_device_id(call: ServiceCall) -> str:
 @callback
 def async_get_entry_id_for_service_call(
     call: ServiceCall,
+    *,
+    requires_write: bool = True,
 ) -> tuple[dr.DeviceEntry | dr.ChildDeviceEntry, HuaweiSolarConfigEntry]:
     """Get the entry ID related to a service call (by device ID)."""
     device_registry = dr.async_get(call.hass)
@@ -138,7 +155,9 @@ def async_get_entry_id_for_service_call(
             translation_placeholders={"entry": entry.title},
         )
 
-    if not entry.data.get(CONF_ENABLE_PARAMETER_CONFIGURATION, False):
+    if requires_write and not entry.data.get(
+        CONF_ENABLE_PARAMETER_CONFIGURATION, False
+    ):
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="parameter_configuration_not_enabled",
@@ -151,9 +170,13 @@ def async_get_entry_id_for_service_call(
 @callback
 def _get_device_data(
     call: ServiceCall,
+    *,
+    requires_write: bool = True,
 ) -> HuaweiSolarDeviceData:
     """Return the HuaweiSolarDeviceData associated with the device_id in the service call."""
-    device_entry, entry = async_get_entry_id_for_service_call(call)
+    device_entry, entry = async_get_entry_id_for_service_call(
+        call, requires_write=requires_write
+    )
 
     device_datas: list[HuaweiSolarDeviceData] = entry.runtime_data
     for dd in device_datas:
@@ -200,6 +223,29 @@ DEVICE_SCHEMA = vol.Schema(
     {
         DATA_DEVICE_ID: vol.Any(cv.string, vol.All(cv.ensure_list, [cv.string])),
     }
+)
+
+
+def _whole_number(value: Any) -> int:
+    """Accept whole numbers, including the integral floats of a number selector."""
+    if isinstance(value, bool):
+        raise vol.Invalid("expected a whole number")
+    if isinstance(value, float):
+        if not value.is_integer():
+            raise vol.Invalid("expected a whole number")
+        return int(value)
+    if not isinstance(value, (int, str)):
+        raise vol.Invalid("expected a whole number")
+    return vol.Coerce(int)(value)
+
+
+GET_ALARMS_SCHEMA = DEVICE_SCHEMA.extend(
+    {
+        vol.Optional(DATA_HISTORY_DAYS, default=0): vol.All(
+            _whole_number, vol.Range(min=0, max=30)
+        ),
+    },
+    required=True,
 )
 
 
@@ -462,6 +508,57 @@ def _parse_lg_resu_periods(text: str) -> list[LG_RESU_TimeOfUsePeriod]:
 ###################################
 # Service handler implementations #
 ###################################
+
+
+def _alarm_response(alarm: ActiveAlarm | HistoryAlarm) -> JsonObjectType:
+    """Return the JSON representation shared by active and historical alarms."""
+    return {
+        "equip_id": alarm.equip_id,
+        "alarm_id": alarm.alarm_id,
+        "name": alarm.name,
+        "level": alarm.effective_level.name.lower(),
+        "reason_id": alarm.reason_id,
+        "alarm_param": alarm.alarm_param,
+        "slot": alarm.slot,
+        "cabinet": alarm.cabinet,
+        "occur_time": alarm.occur_time.isoformat(),
+        "recover_time": (
+            alarm.recover_time.isoformat() if isinstance(alarm, HistoryAlarm) else None
+        ),
+        "manual_clear": alarm.manual_clear,
+    }
+
+
+async def get_alarms(service_call: ServiceCall) -> ServiceResponse:
+    """Read active alarms and optional history for one device."""
+    device = _get_device_data(service_call, requires_write=False).device
+    history_days = service_call.data[DATA_HISTORY_DAYS]
+    history: list[HistoryAlarm] = []
+    try:
+        active = await device.get_active_alarms()
+        if history_days:
+            end = datetime.now(UTC)
+            history = await device.get_history_alarms(
+                end - timedelta(days=history_days), end
+            )
+    except ReadException as err:
+        if (
+            isinstance(err, FileNotReadyError)
+            or err.modbus_exception_code in FILE_BUSY_EXCEPTION_CODES
+        ):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="alarm_file_busy"
+            ) from err
+        if err.modbus_exception_code == IllegalFunctionError.error_code:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="alarm_file_unsupported"
+            ) from err
+        raise
+
+    return {
+        "active": [_alarm_response(alarm) for alarm in active],
+        "history": [_alarm_response(alarm) for alarm in history],
+    }
 
 
 @callback
@@ -917,14 +1014,14 @@ async def set_fixed_charge_periods(service_call: ServiceCall) -> None:
     _request_configuration_refresh(service_call, dd)
 
 
-def _wrap_device_errors(
-    func: Callable[[ServiceCall], Coroutine[Any, Any, None]],
-) -> Callable[[ServiceCall], Coroutine[Any, Any, None]]:
+def _wrap_device_errors[T](
+    func: Callable[[ServiceCall], Coroutine[Any, Any, T]],
+) -> Callable[[ServiceCall], Coroutine[Any, Any, T]]:
     """Translate device communication errors to HomeAssistantError."""
 
     @functools.wraps(func)
-    async def _wrapper(service_call: ServiceCall) -> None:
-        await async_call_with_device_error_handling(func(service_call))
+    async def _wrapper(service_call: ServiceCall) -> T:
+        return await async_call_with_device_error_handling(func(service_call))
 
     return _wrapper
 
@@ -989,3 +1086,11 @@ def async_setup_services(
             _wrap_device_errors(handler),
             schema=schema,
         )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_ALARMS,
+        _wrap_device_errors(get_alarms),
+        schema=GET_ALARMS_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )

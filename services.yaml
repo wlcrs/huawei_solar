@@ -109,6 +109,23 @@ stop_forcible_charge:
           integration: huawei_solar
           model: "Batteries"
 
+get_alarms:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: huawei_solar
+    history_days:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 1
+          unit_of_measurement: "d"
+          mode: box
+
 reset_maximum_feed_grid_power:
   fields:
     device_id:

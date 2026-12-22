@@ -1621,6 +1621,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Urządzenie jest zajęte lub przygotowuje plik alarmów. Spróbuj ponownie później."
+        },
+        "alarm_file_unsupported": {
+            "message": "Wybrane urządzenie nie obsługuje żądanego pliku alarmów."
+        },
         "battery_not_lg_resu": {
             "message": "Stałe okresy ładowania są obsługiwane tylko w akumulatorach LG RESU."
         },
@@ -1775,6 +1781,20 @@
                 }
             },
             "name": "Wymuszenie rozładowania do poziomu"
+        },
+        "get_alarms": {
+            "description": "Zwraca aktywne alarmy oraz, na żądanie, historię alarmów wybranego urządzenia.",
+            "fields": {
+                "device_id": {
+                    "description": "Wybierz EMMA, aby uwzględnić aktywne alarmy podłączonych urządzeń.",
+                    "name": "Urządzenie"
+                },
+                "history_days": {
+                    "description": "Ustaw 0, aby pobrać tylko aktywne alarmy. Dla sterowników i podłączonych do nich urządzeń o uwzględnieniu alarmu w danym okresie decyduje czas jego ustąpienia, a dla urządzeń samodzielnych czas jego wystąpienia.",
+                    "name": "Liczba dni historii"
+                }
+            },
+            "name": "Pobierz alarmy"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Przywraca Aktywne Sterowanie Mocą do domyślnego poziomu Bez limitu",

@@ -1621,6 +1621,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "The device is busy or is preparing the alarm file. Try again later."
+        },
+        "alarm_file_unsupported": {
+            "message": "The selected device does not support the requested alarm file."
+        },
         "battery_not_lg_resu": {
             "message": "Fixed charge periods are only supported on LG RESU batteries."
         },
@@ -1775,6 +1781,20 @@
                 }
             },
             "name": "Forcible Discharge to a SoC level"
+        },
+        "get_alarms": {
+            "description": "Returns active alarms and, if requested, the alarm history of the selected device.",
+            "fields": {
+                "device_id": {
+                    "description": "Select an EMMA to include active alarms from its connected devices.",
+                    "name": "Device"
+                },
+                "history_days": {
+                    "description": "Use 0 for active alarms only. The history window uses recovery time for controllers and their connected devices, and occurrence time for standalone devices.",
+                    "name": "Days of history"
+                }
+            },
+            "name": "Get alarms"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Set Active Power Control to the default Unlimited mode",

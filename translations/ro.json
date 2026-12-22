@@ -1621,6 +1621,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Dispozitivul este ocupat sau pregătește fișierul de alarme. Încearcă din nou mai târziu."
+        },
+        "alarm_file_unsupported": {
+            "message": "Dispozitivul selectat nu acceptă fișierul de alarme solicitat."
+        },
         "battery_not_lg_resu": {
             "message": "Perioadele fixe de încărcare sunt acceptate doar pe bateriile LG RESU."
         },
@@ -1775,6 +1781,20 @@
                 }
             },
             "name": "Descărcare forțată până la SOC"
+        },
+        "get_alarms": {
+            "description": "Returnează alarmele active și, la cerere, istoricul alarmelor dispozitivului selectat.",
+            "fields": {
+                "device_id": {
+                    "description": "Selectează un EMMA pentru a include alarmele active ale dispozitivelor conectate la acesta.",
+                    "name": "Dispozitiv"
+                },
+                "history_days": {
+                    "description": "Introdu 0 pentru a obține doar alarmele active. Pentru controlere și dispozitivele conectate la acestea, intervalul se aplică momentului în care alarma a încetat. Pentru dispozitivele independente, se aplică momentului în care a apărut alarma.",
+                    "name": "Număr de zile de istoric"
+                }
+            },
+            "name": "Citește alarmele"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Resetează limita de putere maximă injectată în rețea",

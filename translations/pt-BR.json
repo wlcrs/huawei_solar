@@ -1621,6 +1621,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "O dispositivo está ocupado ou está preparando o arquivo de alarmes. Tente novamente mais tarde."
+        },
+        "alarm_file_unsupported": {
+            "message": "O dispositivo selecionado não oferece suporte ao arquivo de alarmes solicitado."
+        },
         "battery_not_lg_resu": {
             "message": "Os períodos de carregamento fixo são suportados apenas em baterias LG RESU."
         },
@@ -1775,6 +1781,20 @@
                 }
             },
             "name": "Descarga forçada até SOC"
+        },
+        "get_alarms": {
+            "description": "Retorna os alarmes ativos e, se solicitado, o histórico de alarmes do dispositivo selecionado.",
+            "fields": {
+                "device_id": {
+                    "description": "Selecione um EMMA para incluir os alarmes ativos dos dispositivos conectados a ele.",
+                    "name": "Dispositivo"
+                },
+                "history_days": {
+                    "description": "Use 0 para obter apenas os alarmes ativos. Nos controladores e dispositivos conectados a eles, o período considera o momento em que o alarme terminou. Nos dispositivos independentes, considera o momento em que o alarme ocorreu.",
+                    "name": "Dias de histórico"
+                }
+            },
+            "name": "Obter alarmes"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Redefine o limite de potência máxima de injeção na rede",

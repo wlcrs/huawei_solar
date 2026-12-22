@@ -1621,6 +1621,12 @@
         }
     },
     "exceptions": {
+        "alarm_file_busy": {
+            "message": "Il dispositivo è occupato o sta preparando il file degli allarmi. Riprova più tardi."
+        },
+        "alarm_file_unsupported": {
+            "message": "Il dispositivo selezionato non supporta il file degli allarmi richiesto."
+        },
         "battery_not_lg_resu": {
             "message": "I periodi di ricarica fissa sono supportati solo sulle batterie LG RESU."
         },
@@ -1775,6 +1781,20 @@
                 }
             },
             "name": "Scaricamento forzato fino ad un livello di carica (SoC)"
+        },
+        "get_alarms": {
+            "description": "Restituisce gli allarmi attivi e, se richiesta, la cronologia degli allarmi del dispositivo selezionato.",
+            "fields": {
+                "device_id": {
+                    "description": "Seleziona un EMMA per includere gli allarmi attivi dei dispositivi collegati.",
+                    "name": "Dispositivo"
+                },
+                "history_days": {
+                    "description": "Imposta 0 per ottenere solo gli allarmi attivi. Per i controller e i dispositivi collegati, il periodo si basa sul momento in cui è rientrato l’allarme. Per i dispositivi autonomi si basa sul momento in cui si è verificato.",
+                    "name": "Giorni di cronologia"
+                }
+            },
+            "name": "Leggi allarmi"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Impostare Controllo Potenza Attiva sul valore predefinito Modalità illimitata",
