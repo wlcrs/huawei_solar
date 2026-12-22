@@ -622,6 +622,15 @@
             "emma_active_alarms_warning": {
                 "name": "Avertismente active"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Mod de control al injecției în rețea",
+                "state": {
+                    "unlimited": "Nelimitat",
+                    "zero_power_grid_connection": "Export zero în rețea",
+                    "power_limited_grid_connection_watt": "Putere limitată (W)",
+                    "power_limited_grid_connection_percent": "Putere limitată (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Starea sistemului",
                 "state": {

@@ -622,6 +622,15 @@
             "emma_active_alarms_warning": {
                 "name": "Aktiva varningar"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Styrläge för inmatning till nätet",
+                "state": {
+                    "unlimited": "Obegränsad",
+                    "zero_power_grid_connection": "Nollexport till nätet",
+                    "power_limited_grid_connection_watt": "Effektbegränsad (W)",
+                    "power_limited_grid_connection_percent": "Effektbegränsad (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Systemstatus",
                 "state": {

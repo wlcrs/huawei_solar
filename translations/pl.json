@@ -622,6 +622,15 @@
             "emma_active_alarms_warning": {
                 "name": "Aktywne ostrzeżenia"
             },
+            "emma_power_control_mode_at_grid_connection_point": {
+                "name": "Tryb regulacji oddawania energii do sieci",
+                "state": {
+                    "unlimited": "Bez ograniczeń",
+                    "zero_power_grid_connection": "Zerowy eksport do sieci",
+                    "power_limited_grid_connection_watt": "Ograniczenie mocy (W)",
+                    "power_limited_grid_connection_percent": "Ograniczenie mocy (%)"
+                }
+            },
             "emma_system_state": {
                 "name": "Stan systemu",
                 "state": {

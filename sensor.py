@@ -1850,6 +1850,15 @@ EMMA_BATTERY_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...]
 )
 
 
+EMMA_EXPORT_CONTROL_MODE_DESCRIPTION = HuaweiSolarSensorEntityDescription(
+    key=rn.EMMA_POWER_CONTROL_MODE_AT_GRID_CONNECTION_POINT,
+    device_class=SensorDeviceClass.ENUM,
+    options=[s.name.lower() for s in rv.EmmaActivePowerControlMode],
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
+)
+
+
 def create_emma_entities(
     ucs: HuaweiSolarDeviceData, *, has_battery: bool = True
 ) -> list["SensorEntity"]:
@@ -1886,6 +1895,14 @@ def create_emma_entities(
         )
 
     if ucs.configuration_update_coordinator:
+        if ucs.device.supports_power_limited_grid_connection:
+            entities.append(
+                HuaweiSolarSensorEntity(
+                    ucs.configuration_update_coordinator,
+                    EMMA_EXPORT_CONTROL_MODE_DESCRIPTION,
+                    ucs.device_info,
+                )
+            )
         if has_battery:
             entities.append(
                 HuaweiSolarPeriodsSensorEntity(
