@@ -1705,6 +1705,12 @@
         "parameter_configuration_not_enabled": {
             "message": "Parameterkonfiguration ist für {entry} nicht aktiviert."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Wählen Sie ein Datum, für das der gesamte Abfragezeitraum zwischen dem 1. Januar 1970 und dem 6. Februar 2106 liegt."
+        },
+        "performance_history_rejected": {
+            "message": "Der Wechselrichter hat die ausgewählte Messreihe und den Zeitraum abgelehnt (Modbus-Fehler 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "Die Leistung darf {max_power} W nicht überschreiten."
         },
@@ -1816,6 +1822,24 @@
                 }
             },
             "name": "Alarme abrufen"
+        },
+        "get_performance_history": {
+            "description": "Liest die Daten des Wechselrichters für einen Zeitraum aus. Jeder Messpunkt in der Liste enthält einen UTC-Zeitstempel, einen Wert und eine Einheit (kWh). Eine leere Liste bedeutet, dass der Wechselrichter keine Daten zurückgegeben hat.",
+            "fields": {
+                "date": {
+                    "description": "Wählen Sie ein Datum in der Ortszeit des Wechselrichters. Stundenwerte werden für den gewählten Tag abgerufen, Tageswerte für den Monat und Monatswerte für das Jahr.",
+                    "name": "Datum"
+                },
+                "device_id": {
+                    "description": "Wählen Sie den Wechselrichter, der die Daten aufgezeichnet hat.",
+                    "name": "Wechselrichter"
+                },
+                "series": {
+                    "description": "Wählen Sie die erfasste Energiemenge und das Aufzeichnungsintervall.",
+                    "name": "Messreihe"
+                }
+            },
+            "name": "Historische Energiedaten abrufen"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Setze aktive Energiesteuerung in den Standardmodus zurück",
@@ -1933,6 +1957,15 @@
             "options": {
                 "serial": "Seriell",
                 "network": "Netzwerk"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Tägliche Ladeenergie der Batterie",
+                "battery_discharge_day_power": "Tägliche Entladeenergie der Batterie",
+                "day_power": "Täglicher Energieertrag",
+                "hour_power": "Stündlicher Energieertrag",
+                "month_power": "Monatlicher Energieertrag"
             }
         }
     }

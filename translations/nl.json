@@ -1717,6 +1717,12 @@
         "parameter_configuration_not_enabled": {
             "message": "Parameterconfiguratie is niet ingeschakeld voor {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Kies een datum waarvoor de volledige opgevraagde periode tussen 1 januari 1970 en 6 februari 2106 valt."
+        },
+        "performance_history_rejected": {
+            "message": "De omvormer heeft de gekozen meetreeks en periode geweigerd (Modbus-fout 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "Het vermogen mag niet hoger zijn dan {max_power} W."
         },
@@ -1828,6 +1834,24 @@
                 }
             },
             "name": "Alarmen ophalen"
+        },
+        "get_performance_history": {
+            "description": "Leest de gegevens van de omvormer voor één periode uit. Elk meetpunt in de lijst bevat een UTC-tijdstempel, een waarde en een eenheid (kWh). Een lege lijst betekent dat de omvormer geen gegevens heeft teruggegeven.",
+            "fields": {
+                "date": {
+                    "description": "Kies een datum volgens de lokale tijd van de omvormer. Uurwaarden worden opgehaald voor de gekozen dag, dagwaarden voor de maand en maandwaarden voor het jaar.",
+                    "name": "Datum"
+                },
+                "device_id": {
+                    "description": "Selecteer de omvormer die de gegevens heeft vastgelegd.",
+                    "name": "Omvormer"
+                },
+                "series": {
+                    "description": "Kies de energiegrootheid en het interval waarmee deze is vastgelegd.",
+                    "name": "Meetreeks"
+                }
+            },
+            "name": "Historische energiegegevens ophalen"
         },
         "reset_maximum_feed_grid_power": {
             "description": "De regeling 'werkelijk vermogen' instellen op standaardmodus 'Onbeperkt'",
@@ -1945,6 +1969,15 @@
             "options": {
                 "serial": "Serieel",
                 "network": "Netwerk"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Dagelijkse laadenergie van de batterij",
+                "battery_discharge_day_power": "Dagelijkse ontlaadenergie van de batterij",
+                "day_power": "Energieopbrengst per dag",
+                "hour_power": "Energieopbrengst per uur",
+                "month_power": "Energieopbrengst per maand"
             }
         }
     }

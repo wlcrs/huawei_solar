@@ -1705,6 +1705,12 @@
         "parameter_configuration_not_enabled": {
             "message": "Konfiguracja parametrów nie jest włączona dla {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Wybierz datę, dla której cały okres objęty zapytaniem mieści się między 1 stycznia 1970 r. a 6 lutego 2106 r."
+        },
+        "performance_history_rejected": {
+            "message": "Falownik odrzucił wybraną serię danych i okres (błąd Modbus 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "Moc nie może przekraczać {max_power} W."
         },
@@ -1816,6 +1822,24 @@
                 }
             },
             "name": "Pobierz alarmy"
+        },
+        "get_performance_history": {
+            "description": "Odczytuje dane falownika za jeden okres. Każdy punkt na liście zawiera znacznik czasu UTC, wartość i jednostkę (kWh). Pusta lista oznacza, że falownik nie zwrócił żadnych danych.",
+            "fields": {
+                "date": {
+                    "description": "Wybierz datę według czasu lokalnego falownika. Serie godzinowe obejmują wybrany dzień, dzienne obejmują miesiąc, a miesięczne obejmują rok.",
+                    "name": "Data"
+                },
+                "device_id": {
+                    "description": "Wybierz falownik, który zarejestrował dane.",
+                    "name": "Falownik"
+                },
+                "series": {
+                    "description": "Wybierz rodzaj mierzonej energii i częstotliwość rejestrowania danych.",
+                    "name": "Seria danych"
+                }
+            },
+            "name": "Pobierz historyczne dane o energii"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Przywraca Aktywne Sterowanie Mocą do domyślnego poziomu Bez limitu",
@@ -1933,6 +1957,15 @@
             "options": {
                 "serial": "Szeregowe",
                 "network": "Sieciowe"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Dzienna energia ładowania akumulatora",
+                "battery_discharge_day_power": "Dzienna energia rozładowania akumulatora",
+                "day_power": "Energia wytworzona w ciągu dnia",
+                "hour_power": "Energia wytworzona w ciągu godziny",
+                "month_power": "Energia wytworzona w ciągu miesiąca"
             }
         }
     }

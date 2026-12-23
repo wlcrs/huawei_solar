@@ -1705,6 +1705,12 @@
         "parameter_configuration_not_enabled": {
             "message": "La configuración de parámetros no está habilitada para {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Elige una fecha para la que todo el período de consulta esté comprendido entre el 1 de enero de 1970 y el 6 de febrero de 2106."
+        },
+        "performance_history_rejected": {
+            "message": "El inversor ha rechazado la serie y el período seleccionados (error de Modbus 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "La potencia no puede superar los {max_power} W."
         },
@@ -1816,6 +1822,24 @@
                 }
             },
             "name": "Obtener alarmas"
+        },
+        "get_performance_history": {
+            "description": "Lee el historial del inversor para un período. Cada punto de la lista incluye la fecha y la hora en UTC, un valor y una unidad (kWh). Una lista vacía indica que el inversor no ha devuelto datos.",
+            "fields": {
+                "date": {
+                    "description": "Elige una fecha según la hora local del inversor. Las series horarias abarcan el día elegido, las diarias abarcan el mes y las mensuales abarcan el año.",
+                    "name": "Fecha"
+                },
+                "device_id": {
+                    "description": "Selecciona el inversor que registró los datos.",
+                    "name": "Inversor"
+                },
+                "series": {
+                    "description": "Selecciona la magnitud de energía y la frecuencia con la que se registró.",
+                    "name": "Serie"
+                }
+            },
+            "name": "Consultar el historial de rendimiento"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Restablece el control de potencia activa al modo ilimitado por defecto",
@@ -1933,6 +1957,15 @@
             "options": {
                 "serial": "Serie",
                 "network": "Red"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Energía diaria de carga de la batería",
+                "battery_discharge_day_power": "Energía diaria de descarga de la batería",
+                "day_power": "Energía generada por día",
+                "hour_power": "Energía generada por hora",
+                "month_power": "Energía generada por mes"
             }
         }
     }

@@ -1705,6 +1705,12 @@
         "parameter_configuration_not_enabled": {
             "message": "La configuration des paramètres n'est pas activée pour {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Choisissez une date pour laquelle toute la période demandée est comprise entre le 1er janvier 1970 et le 6 février 2106."
+        },
+        "performance_history_rejected": {
+            "message": "L’onduleur a rejeté la série et la période sélectionnées (erreur Modbus 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "La puissance ne peut pas dépasser {max_power} W."
         },
@@ -1816,6 +1822,24 @@
                 }
             },
             "name": "Lire les alarmes"
+        },
+        "get_performance_history": {
+            "description": "Lit les données de l’onduleur pour une période. Chaque point de la liste comprend un horodatage UTC, une valeur et une unité (kWh). Une liste vide indique que l’onduleur n’a renvoyé aucune donnée.",
+            "fields": {
+                "date": {
+                    "description": "Choisissez une date selon l’heure locale de l’onduleur. Les séries horaires couvrent le jour choisi, les séries quotidiennes couvrent le mois et les séries mensuelles couvrent l’année.",
+                    "name": "Date de référence"
+                },
+                "device_id": {
+                    "description": "Sélectionnez l’onduleur qui a enregistré les données.",
+                    "name": "Onduleur"
+                },
+                "series": {
+                    "description": "Sélectionnez la grandeur énergétique et la fréquence à laquelle elle a été enregistrée.",
+                    "name": "Série"
+                }
+            },
+            "name": "Consulter l’historique de production et de stockage"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Réinitialise le contrôle de la puissance active au mode Illimité par défaut",
@@ -1933,6 +1957,15 @@
             "options": {
                 "serial": "Série",
                 "network": "Réseau"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Énergie de charge quotidienne de la batterie",
+                "battery_discharge_day_power": "Énergie de décharge quotidienne de la batterie",
+                "day_power": "Énergie produite par jour",
+                "hour_power": "Énergie produite par heure",
+                "month_power": "Énergie produite par mois"
             }
         }
     }

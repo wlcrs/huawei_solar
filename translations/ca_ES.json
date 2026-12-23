@@ -1707,6 +1707,12 @@
         "parameter_configuration_not_enabled": {
             "message": "La configuració de paràmetres no està activada per a {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Tria una data per a la qual tot el període de consulta quedi comprès entre l’1 de gener de 1970 i el 6 de febrer de 2106."
+        },
+        "performance_history_rejected": {
+            "message": "L’inversor ha rebutjat la sèrie i el període seleccionats (error de Modbus 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "La potència no pot superar els {max_power} W."
         },
@@ -1818,6 +1824,24 @@
                 }
             },
             "name": "Obtén les alarmes"
+        },
+        "get_performance_history": {
+            "description": "Llegeix l’historial de l’inversor per a un període. Cada punt de la llista inclou la data i l’hora en UTC, un valor i una unitat (kWh). Si la llista és buida, l’inversor no ha retornat cap dada.",
+            "fields": {
+                "date": {
+                    "description": "Tria una data segons l’hora local de l’inversor. Les sèries horàries cobreixen el dia triat, les diàries cobreixen el mes i les mensuals cobreixen l’any.",
+                    "name": "Data"
+                },
+                "device_id": {
+                    "description": "Tria l’inversor que ha enregistrat les dades.",
+                    "name": "Inversor"
+                },
+                "series": {
+                    "description": "Tria la magnitud d’energia i la freqüència amb què s’ha enregistrat.",
+                    "name": "Sèrie"
+                }
+            },
+            "name": "Consulta l’historial de rendiment"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Restableix el control de potència activa al mode il·limitat per defecte",
@@ -1935,6 +1959,15 @@
             "options": {
                 "serial": "Sèrie",
                 "network": "Xarxa"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Energia diària de càrrega de la bateria",
+                "battery_discharge_day_power": "Energia diària de descàrrega de la bateria",
+                "day_power": "Energia produïda per dia",
+                "hour_power": "Energia produïda per hora",
+                "month_power": "Energia produïda per mes"
             }
         }
     }

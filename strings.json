@@ -1705,6 +1705,12 @@
         "parameter_configuration_not_enabled": {
             "message": "Parameter configuration is not enabled for {entry}."
         },
+        "performance_history_date_out_of_range": {
+            "message": "Choose a date whose entire history period falls between January 1, 1970 and February 6, 2106."
+        },
+        "performance_history_rejected": {
+            "message": "The inverter rejected the selected history series and period (Modbus error 0x03)."
+        },
         "power_exceeds_maximum": {
             "message": "Power cannot be more than {max_power} W."
         },
@@ -1816,6 +1822,24 @@
                 }
             },
             "name": "Get alarms"
+        },
+        "get_performance_history": {
+            "description": "Reads one period of inverter history. Each entry in the points list has a UTC timestamp, a value and a unit (kWh). An empty list means the inverter returned no data.",
+            "fields": {
+                "date": {
+                    "description": "Choose a date in the inverter's local calendar. Hourly series cover that day, daily series cover that month, and monthly series cover that year.",
+                    "name": "Date"
+                },
+                "device_id": {
+                    "description": "Select the inverter that recorded the history.",
+                    "name": "Inverter"
+                },
+                "series": {
+                    "description": "Select the energy measurement and how often it was recorded.",
+                    "name": "Series"
+                }
+            },
+            "name": "Get performance history"
         },
         "reset_maximum_feed_grid_power": {
             "description": "Set Active Power Control to the default Unlimited mode",
@@ -1933,6 +1957,15 @@
             "options": {
                 "serial": "Serial",
                 "network": "Network"
+            }
+        },
+        "performance_history_series": {
+            "options": {
+                "battery_charge_day_power": "Daily battery charge energy",
+                "battery_discharge_day_power": "Daily battery discharge energy",
+                "day_power": "Daily energy yield",
+                "hour_power": "Hourly energy yield",
+                "month_power": "Monthly energy yield"
             }
         }
     }

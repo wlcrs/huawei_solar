@@ -126,6 +126,29 @@ get_alarms:
           unit_of_measurement: "d"
           mode: box
 
+get_performance_history:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: huawei_solar
+    series:
+      required: true
+      selector:
+        select:
+          translation_key: performance_history_series
+          options:
+            - hour_power
+            - day_power
+            - month_power
+            - battery_charge_day_power
+            - battery_discharge_day_power
+    date:
+      required: true
+      selector:
+        date:
+
 reset_maximum_feed_grid_power:
   fields:
     device_id:
