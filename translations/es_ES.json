@@ -622,6 +622,13 @@
             "emma_active_alarms_warning": {
                 "name": "Advertencias activas"
             },
+            "emma_external_meter_running_status": {
+                "name": "Estado de funcionamiento",
+                "state": {
+                    "online": "En línea",
+                    "offline": "Desconectado"
+                }
+            },
             "emma_power_control_mode_at_grid_connection_point": {
                 "name": "Modo de control de inyección a la red",
                 "state": {

@@ -622,6 +622,13 @@
             "emma_active_alarms_warning": {
                 "name": "Активные предупреждения"
             },
+            "emma_external_meter_running_status": {
+                "name": "Рабочий статус",
+                "state": {
+                    "online": "В сети",
+                    "offline": "Не в сети"
+                }
+            },
             "emma_power_control_mode_at_grid_connection_point": {
                 "name": "Режим управления отдачей в сеть",
                 "state": {

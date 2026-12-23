@@ -622,6 +622,13 @@
             "emma_active_alarms_warning": {
                 "name": "Active warnings"
             },
+            "emma_external_meter_running_status": {
+                "name": "Running status",
+                "state": {
+                    "online": "Online",
+                    "offline": "Offline"
+                }
+            },
             "emma_power_control_mode_at_grid_connection_point": {
                 "name": "Export control mode",
                 "state": {

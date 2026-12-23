@@ -622,6 +622,13 @@
             "emma_active_alarms_warning": {
                 "name": "Avisos actius"
             },
+            "emma_external_meter_running_status": {
+                "name": "Estat de funcionament",
+                "state": {
+                    "online": "En línia",
+                    "offline": "Fora de línia"
+                }
+            },
             "emma_power_control_mode_at_grid_connection_point": {
                 "name": "Mode de control de l'abocament a la xarxa",
                 "state": {

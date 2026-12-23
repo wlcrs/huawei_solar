@@ -2760,6 +2760,166 @@ METER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
     ),
 )
 
+# A meter behind an EMMA answers these registers on its own unit ID.
+# Enable the four measurements reported in #1515 by default.
+EMMA_METER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_RUNNING_STATUS,
+        device_class=SensorDeviceClass.ENUM,
+        options=[s.name.lower() for s in rv.EmmaExternalMeterRunningStatus],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_A_VOLTAGE,
+        translation_key="meter_phase_a_voltage",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_B_VOLTAGE,
+        translation_key="meter_phase_b_voltage",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_C_VOLTAGE,
+        translation_key="meter_phase_c_voltage",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_LINE_VOLTAGE_A_B,
+        translation_key="meter_a_b_line_voltage",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_LINE_VOLTAGE_B_C,
+        translation_key="meter_b_c_line_voltage",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_LINE_VOLTAGE_C_A,
+        translation_key="meter_c_a_line_voltage",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_A_CURRENT,
+        translation_key="meter_phase_a_current",
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        device_class=SensorDeviceClass.CURRENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_B_CURRENT,
+        translation_key="meter_phase_b_current",
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        device_class=SensorDeviceClass.CURRENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_C_CURRENT,
+        translation_key="meter_phase_c_current",
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        device_class=SensorDeviceClass.CURRENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_ACTIVE_POWER,
+        translation_key="meter_active_power",
+        native_unit_of_measurement=UnitOfPower.WATT,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_POWER_FACTOR,
+        translation_key="meter_power_factor",
+        device_class=SensorDeviceClass.POWER_FACTOR,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_APPARENT_POWER,
+        translation_key="meter_apparent_power",
+        native_unit_of_measurement=UnitOfApparentPower.VOLT_AMPERE,
+        device_class=SensorDeviceClass.APPARENT_POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_A_ACTIVE_POWER,
+        translation_key="meter_phase_a_active_power",
+        native_unit_of_measurement=UnitOfPower.WATT,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_B_ACTIVE_POWER,
+        translation_key="meter_phase_b_active_power",
+        native_unit_of_measurement=UnitOfPower.WATT,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_PHASE_C_ACTIVE_POWER,
+        translation_key="meter_phase_c_active_power",
+        native_unit_of_measurement=UnitOfPower.WATT,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_TOTAL_ACTIVE_ENERGY,
+        translation_key="meter_total_active_energy",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_TOTAL_NEGATIVE_ACTIVE_ENERGY,
+        translation_key="meter_negative_active_energy",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.EMMA_EXTERNAL_METER_TOTAL_POSITIVE_ACTIVE_ENERGY,
+        translation_key="meter_positive_active_energy",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL,
+    ),
+)
+
+
+def _meter_sensor_descriptions(
+    device: MeterDevice,
+) -> tuple[HuaweiSolarSensorEntityDescription, ...]:
+    """Return the sensor descriptions for a meter behind a SmartLogger or an EMMA."""
+    if isinstance(device.primary_device, EMMADevice):
+        return EMMA_METER_SENSOR_DESCRIPTIONS
+    return METER_SENSOR_DESCRIPTIONS
+
 
 def create_meter_entities(
     ucs: HuaweiSolarDeviceData,
@@ -2771,7 +2931,7 @@ def create_meter_entities(
         HuaweiSolarSensorEntity(
             ucs.update_coordinator, entity_description, ucs.device_info
         )
-        for entity_description in METER_SENSOR_DESCRIPTIONS
+        for entity_description in _meter_sensor_descriptions(ucs.device)
     ]
 
 
@@ -3416,7 +3576,7 @@ def get_device_sensor_registers(device: HuaweiSolarDevice) -> set[rn.RegisterNam
     if isinstance(device, MeterDevice):
         return {
             desc.register_name
-            for desc in METER_SENSOR_DESCRIPTIONS
+            for desc in _meter_sensor_descriptions(device)
             if desc.entity_registry_enabled_default
         }
     if isinstance(device, SmartGuardDevice):
