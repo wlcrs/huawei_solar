@@ -1577,6 +1577,27 @@
             "yearly_yield_energy": {
                 "name": "سالانہ پیداوار"
             },
+            "grid_frequency": {
+                "name": "گرڈ فریکوئنسی"
+            },
+            "max_pv_voltage": {
+                "name": "زیادہ سے زیادہ پی وی وولٹیج"
+            },
+            "min_pv_voltage": {
+                "name": "کم از کم پی وی وولٹیج"
+            },
+            "cumulative_dc_energy_yield_mppt1": {
+                "name": "MPPT 1 کل DC ان پٹ توانائی"
+            },
+            "cumulative_dc_energy_yield_mppt2": {
+                "name": "MPPT 2 کل DC ان پٹ توانائی"
+            },
+            "cumulative_dc_energy_yield_mppt3": {
+                "name": "MPPT 3 کل DC ان پٹ توانائی"
+            },
+            "cumulative_dc_energy_yield_mppt4": {
+                "name": "MPPT 4 کل DC ان پٹ توانائی"
+            },
             "emma_capacity_control_periods": {
                 "name": "صلاحیت کنٹرول ادوار"
             },

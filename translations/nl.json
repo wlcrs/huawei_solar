@@ -1577,6 +1577,27 @@
             "yearly_yield_energy": {
                 "name": "Jaarlijkse opbrengst"
             },
+            "grid_frequency": {
+                "name": "Netfrequentie"
+            },
+            "max_pv_voltage": {
+                "name": "Maximale PV spanning"
+            },
+            "min_pv_voltage": {
+                "name": "Minimale PV spanning"
+            },
+            "cumulative_dc_energy_yield_mppt1": {
+                "name": "MPPT 1 totale DC ingangsenergie"
+            },
+            "cumulative_dc_energy_yield_mppt2": {
+                "name": "MPPT 2 totale DC ingangsenergie"
+            },
+            "cumulative_dc_energy_yield_mppt3": {
+                "name": "MPPT 3 totale DC ingangsenergie"
+            },
+            "cumulative_dc_energy_yield_mppt4": {
+                "name": "MPPT 4 totale DC ingangsenergie"
+            },
             "emma_capacity_control_periods": {
                 "name": "Dagelijkse piek vermogen"
             },
@@ -1586,7 +1607,6 @@
             "daily_yield": {},
             "dsp_data_collection": {},
             "grid_code": {},
-            "grid_frequency": {},
             "hourly_yield": {},
             "inverter_state": {},
             "locking_status": {},
