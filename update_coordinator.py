@@ -27,6 +27,16 @@ from huawei_solar.files import OptimizerRealTimeData
 
 _LOGGER = logging.getLogger(__name__)
 
+# Modbus exception codes that devices return for registers they do not support.
+# 0x04 can also be a temporary failure.
+REJECTED_REGISTER_EXCEPTION_CODES = frozenset(
+    {
+        0x02,  # ILLEGAL_DATA_ADDRESS
+        0x03,  # ILLEGAL_DATA_VALUE
+        0x04,  # SERVER_DEVICE_FAILURE
+    }
+)
+
 
 class HuaweiSolarUpdateCoordinator(
     DataUpdateCoordinator[dict[RegisterName, Result[Any]]]
@@ -90,16 +100,26 @@ class HuaweiSolarUpdateCoordinator(
                 "the device did not respond in time"
             ) from err
         except ReadException as err:
-            if err.modbus_exception_code == 0x02:  # ILLEGAL_DATA_ADDRESS
+            # Only log this on the first failure in a row, and only when the registers
+            # were requested by entities: otherwise there is nothing to disable.
+            if (
+                err.modbus_exception_code in REJECTED_REGISTER_EXCEPTION_CODES
+                and self.last_update_success
+                and contexts
+            ):
                 _LOGGER.error(
-                    "Device %s reported an illegal address error during a batch update. "
-                    "This likely means the library is querying a register that is not "
-                    "supported by your specific device. "
-                    "To find the culprit: systematically disable sensors one by one in "
-                    "Home Assistant, wait at least 30 seconds after each change, and "
-                    "check whether the error disappears. Please report the offending "
-                    "sensor to the integration maintainers.",
+                    "Device %s rejected a read request: %s. "
+                    "All entities that are updated together with these registers are "
+                    "unavailable until the read succeeds. If this keeps happening, your "
+                    "device probably does not support one of these registers. "
+                    "To find the culprit: disable the entities that belong to the "
+                    "registers above one by one in Home Assistant, and check after the "
+                    "next update whether the other entities become available again. "
+                    "Updates happen every 30 seconds for most sensors, and every 15 "
+                    "minutes for configuration entities. Please report the offending "
+                    "entity to the integration maintainers",
                     self.device.serial_number,
+                    err,
                 )
             raise UpdateFailed(
                 f"Could not update {self.device.serial_number} values: {err}"
