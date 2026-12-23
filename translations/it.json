@@ -1577,6 +1577,27 @@
             "yearly_yield_energy": {
                 "name": "Rendimento annuale"
             },
+            "grid_frequency": {
+                "name": "Frequenza di rete"
+            },
+            "max_pv_voltage": {
+                "name": "Tensione FV massima"
+            },
+            "min_pv_voltage": {
+                "name": "Tensione FV minima"
+            },
+            "cumulative_dc_energy_yield_mppt1": {
+                "name": "Energia in ingresso DC totale MPPT 1"
+            },
+            "cumulative_dc_energy_yield_mppt2": {
+                "name": "Energia in ingresso DC totale MPPT 2"
+            },
+            "cumulative_dc_energy_yield_mppt3": {
+                "name": "Energia in ingresso DC totale MPPT 3"
+            },
+            "cumulative_dc_energy_yield_mppt4": {
+                "name": "Energia in ingresso DC totale MPPT 4"
+            },
             "emma_capacity_control_periods": {
                 "name": "Tempo di controllo della capacità"
             },

@@ -1577,6 +1577,27 @@
             "yearly_yield_energy": {
                 "name": "Producție anuală"
             },
+            "grid_frequency": {
+                "name": "Frecvența rețelei"
+            },
+            "max_pv_voltage": {
+                "name": "Tensiune FV maximă"
+            },
+            "min_pv_voltage": {
+                "name": "Tensiune FV minimă"
+            },
+            "cumulative_dc_energy_yield_mppt1": {
+                "name": "Energie totală intrare CC MPPT 1"
+            },
+            "cumulative_dc_energy_yield_mppt2": {
+                "name": "Energie totală intrare CC MPPT 2"
+            },
+            "cumulative_dc_energy_yield_mppt3": {
+                "name": "Energie totală intrare CC MPPT 3"
+            },
+            "cumulative_dc_energy_yield_mppt4": {
+                "name": "Energie totală intrare CC MPPT 4"
+            },
             "emma_capacity_control_periods": {
                 "name": "Perioade de control al capacității"
             },

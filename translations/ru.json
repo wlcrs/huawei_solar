@@ -1577,6 +1577,27 @@
             "yearly_yield_energy": {
                 "name": "Годовая выработка"
             },
+            "grid_frequency": {
+                "name": "Частота сети"
+            },
+            "max_pv_voltage": {
+                "name": "Макс. напряжение PV"
+            },
+            "min_pv_voltage": {
+                "name": "Мин. напряжение PV"
+            },
+            "cumulative_dc_energy_yield_mppt1": {
+                "name": "Общая входная энергия DC MPPT 1"
+            },
+            "cumulative_dc_energy_yield_mppt2": {
+                "name": "Общая входная энергия DC MPPT 2"
+            },
+            "cumulative_dc_energy_yield_mppt3": {
+                "name": "Общая входная энергия DC MPPT 3"
+            },
+            "cumulative_dc_energy_yield_mppt4": {
+                "name": "Общая входная энергия DC MPPT 4"
+            },
             "emma_capacity_control_periods": {
                 "name": "Периоды управления емкостью"
             },
