@@ -175,6 +175,9 @@
             "emma_active_alarms_warning": {
                 "default": "mdi:alert"
             },
+            "emma_external_meter_running_status": {
+                "default": "mdi:electric-switch"
+            },
             "emma_power_control_mode_at_grid_connection_point": {
                 "default": "mdi:transmission-tower"
             },

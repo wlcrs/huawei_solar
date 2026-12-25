@@ -622,6 +622,13 @@
             "emma_active_alarms_warning": {
                 "name": "فعال انتباہات"
             },
+            "emma_external_meter_running_status": {
+                "name": "چلنے کی حیثیت",
+                "state": {
+                    "online": "آن لائن",
+                    "offline": "آف لائن"
+                }
+            },
             "emma_power_control_mode_at_grid_connection_point": {
                 "name": "گرڈ کو بجلی کی فراہمی کا کنٹرول موڈ",
                 "state": {

@@ -100,6 +100,7 @@ repository into the `custom_components/huawei_solar` directory
    - The port is either `502` or `6607`.
    - When connecting to the inverter AP the host IP is typically `192.168.200.1` and the slave id is typically `0`.
    - When connecting to an SDongle, the slave id is typically `1`. Make sure to give this device a fixed IP!
+   - For a power meter behind an EMMA, include its slave id in the slave ids of this integration (found by auto discovery or added manually). If it answers the EMMA meter registers, it is set up as its own device.
 
    Checking the `Advanced: elevate permissions` checkbox will:
    - give you access to optimizer data

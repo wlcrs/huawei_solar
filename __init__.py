@@ -4,7 +4,11 @@ import logging
 from datetime import datetime
 from typing import cast
 
-from tmodbus.exceptions import IllegalFunctionError
+from tmodbus.exceptions import (
+    IllegalDataAddressError,
+    IllegalDataValueError,
+    IllegalFunctionError,
+)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import (
@@ -278,14 +282,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                     )
                     skipped_unit_ids.append(extra_unit_id)
                     continue
-                if isinstance(sub_device, MeterDevice) and not isinstance(
-                    primary_device, SmartLoggerDevice
-                ):
-                    _LOGGER.warning(
-                        "Skipping meter device at unit_id %s: meters are only supported when connected via a SmartLogger",
-                        extra_unit_id,
-                    )
-                    continue
+                if isinstance(sub_device, MeterDevice):
+                    if isinstance(primary_device, EMMADevice):
+                        if not await _emma_meter_answers(sub_device, extra_unit_id):
+                            continue
+                    elif not isinstance(primary_device, SmartLoggerDevice):
+                        _LOGGER.warning(
+                            "Skipping meter device at unit_id %s: meters are only supported when connected via a SmartLogger or an EMMA",
+                            extra_unit_id,
+                        )
+                        continue
                 parent_device_id: str | None = None
                 if isinstance(sub_device, SmartAcGunDevice):
                     # Link the connector to the SCharger with the highest unit ID below
@@ -357,6 +363,31 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
         if device_data.configuration_update_coordinator:
             await device_data.configuration_update_coordinator.async_request_refresh()
 
+    return True
+
+
+async def _emma_meter_answers(meter: MeterDevice, unit_id: int) -> bool:
+    """Read the default registers of a meter behind an EMMA once.
+
+    Returns False when the meter rejects them, so that the rest of the entry can
+    still be set up. Every other error is raised, as for other devices. A skipped
+    meter is not added to the retry check for skipped sub-devices: its detection
+    succeeds, so that check would reload the entry every time it runs.
+    """
+    try:
+        await meter.batch_update(list(get_device_sensor_registers(meter)))
+    except ReadException as err:
+        if err.modbus_exception_code not in (
+            IllegalDataAddressError.error_code,
+            IllegalDataValueError.error_code,
+        ):
+            raise
+        _LOGGER.warning(
+            "Skipping meter device at unit_id %s: it rejected the EMMA meter registers. Error: %r",
+            unit_id,
+            err,
+        )
+        return False
     return True
 
 
