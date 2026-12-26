@@ -674,6 +674,7 @@ async def _setup_inverter_device_data(
         battery_2_device_info = None
 
     optimizers_device_infos = {}
+    optimizer_system_infos = {}
     optimizer_update_coordinator = None
 
     # Add optimizer devices if optimizers are detected
@@ -763,6 +764,7 @@ async def _setup_inverter_device_data(
         energy_storage_update_coordinator=energy_storage_update_coordinator,
         optimizer_device_infos=optimizers_device_infos,
         optimizer_update_coordinator=optimizer_update_coordinator,
+        optimizer_system_infos=optimizer_system_infos,
         battery_1=battery_1_device_info,
         battery_2=battery_2_device_info,
         configuration_update_coordinator=configuration_update_coordinator,
