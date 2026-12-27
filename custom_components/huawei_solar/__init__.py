@@ -192,7 +192,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
     """Set up Huawei Solar from a config entry."""
 
     client = None
-    primary_device = None
+    initialized_devices: list[HuaweiSolarDevice] = []
     try:
         try:
             # Multiple inverters can be connected to each other via a daisy chain,
@@ -232,6 +232,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                 )
 
             primary_device = await create_device_instance(client)
+            initialized_devices.append(primary_device)
 
             if entry.data.get(CONF_ENABLE_PARAMETER_CONFIGURATION) and (
                 isinstance(primary_device, HuaweiSolarDeviceWithLogin)
@@ -281,13 +282,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                 if isinstance(sub_device, MeterDevice):
                     if isinstance(primary_device, EMMADevice):
                         if not await _emma_meter_answers(sub_device, extra_unit_id):
+                            await sub_device.stop()
                             continue
                     elif not isinstance(primary_device, SmartLoggerDevice):
                         _LOGGER.warning(
                             "Skipping meter device at unit_id %s: meters are only supported when connected via a SmartLogger or an EMMA",
                             extra_unit_id,
                         )
+                        await sub_device.stop()
                         continue
+                initialized_devices.append(sub_device)
                 parent_device_id: str | None = None
                 if isinstance(sub_device, SmartAcGunDevice):
                     # Link the connector to the SCharger with the highest unit ID below
@@ -314,11 +318,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                 device_datas.append(sub_device_data)
 
             entry.runtime_data = device_datas
-
-            if skipped_unit_ids:
-                _async_track_skipped_sub_devices(
-                    hass, entry, primary_device, skipped_unit_ids
-                )
         except ConnectionInterruptedException as err:
             host = entry.data.get(CONF_HOST) or entry.data.get(CONF_PORT)
             raise ConfigEntryNotReady(
@@ -341,27 +340,35 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
             raise ConfigEntryNotReady(
                 f"Failed to communicate with the inverter: {err}"
             ) from err
+
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+        # The first refresh of a configuration coordinator only reads the registers of entities that
+        # are enabled by default, so entities the user enabled stay unavailable until the next refresh
+        # (15 min). Refresh once more only when subscribed entities need registers outside the
+        # initial refresh set.
+        for device_data in entry.runtime_data:
+            if (
+                device_data.configuration_update_coordinator
+                and device_data.configuration_update_coordinator.has_unfetched_registers()
+            ):
+                await (
+                    device_data.configuration_update_coordinator.async_request_refresh()
+                )
+
+        if skipped_unit_ids:
+            _async_track_skipped_sub_devices(
+                hass, entry, primary_device, skipped_unit_ids
+            )
     except BaseException:
-        # Always try to stop the device/client, as it may otherwise keep
-        # background connections or retry loops alive.
-        if primary_device is not None:
-            await primary_device.stop()
+        # Always try to stop every initialized device (or the raw client), as it may
+        # otherwise keep background connections, heartbeats, or retry loops alive.
+        if initialized_devices:
+            for device in reversed(initialized_devices):
+                await device.stop()
         elif client is not None:
             await client.disconnect()
         raise
-
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
-    # The first refresh of a configuration coordinator only reads the registers of entities that
-    # are enabled by default, so entities the user enabled stay unavailable until the next refresh
-    # (15 min). Refresh once more only when subscribed entities need registers outside the
-    # initial refresh set.
-    for device_data in entry.runtime_data:
-        if (
-            device_data.configuration_update_coordinator
-            and device_data.configuration_update_coordinator.has_unfetched_registers()
-        ):
-            await device_data.configuration_update_coordinator.async_request_refresh()
 
     return True
 

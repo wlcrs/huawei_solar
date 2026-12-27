@@ -569,3 +569,51 @@ async def test_setup_inverter_config_coordinator_polls_once_by_default(
     mppt_state = hass.states.get(mppt_entity_id)
     assert mppt_state is not None
     assert mppt_state.state == "10"
+
+
+async def test_setup_stops_all_initialized_devices_on_mid_setup_failure(
+    hass: HomeAssistant,
+) -> None:
+    """Test both primary and already-initialized sub-devices are stopped on partial failure."""
+    primary = make_sun2000_device(unit_id=1)
+    sub1 = make_sun2000_device(
+        unit_id=2, serial_number="HV2210000002", primary_device=primary
+    )
+    entry = make_config_entry(slave_ids=[1, 2, 3])
+
+    await setup_integration(
+        hass,
+        entry,
+        primary,
+        sub_devices={2: sub1, 3: ConnectionException("dropped on unit 3")},
+    )
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    as_mock(sub1.stop).assert_awaited_once()
+    as_mock(primary.stop).assert_awaited_once()
+
+
+async def test_setup_stops_all_devices_when_platform_forwarding_fails(
+    hass: HomeAssistant,
+) -> None:
+    """Test devices are stopped if async_forward_entry_setups raises."""
+    primary = make_sun2000_device(unit_id=1)
+    sub1 = make_sun2000_device(
+        unit_id=2, serial_number="HV2210000002", primary_device=primary
+    )
+    entry = make_config_entry(slave_ids=[1, 2])
+    entry.add_to_hass(hass)
+
+    with (
+        patch_setup_devices(primary, sub_devices={2: sub1}),
+        patch.object(
+            hass.config_entries,
+            "async_forward_entry_setups",
+            new=AsyncMock(side_effect=RuntimeError("platform load boom")),
+        ),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    as_mock(sub1.stop).assert_awaited_once()
+    as_mock(primary.stop).assert_awaited_once()
