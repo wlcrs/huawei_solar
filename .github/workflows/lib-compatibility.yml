@@ -1,0 +1,36 @@
+name: huawei-solar-lib Compatibility
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    name: huawei-solar-lib develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: true
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          uv sync --frozen --dev
+          uv pip install "huawei-solar @ git+https://github.com/wlcrs/huawei-solar-lib.git@develop"
+
+      - name: Print installed huawei-solar version
+        run: uv pip show huawei-solar
+
+      - name: Run pytest
+        run: uv run --no-sync pytest
+
+      - name: Run ty
+        run: uv run --no-sync ty check custom_components tests

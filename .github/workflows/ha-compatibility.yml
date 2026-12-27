@@ -1,0 +1,54 @@
+---
+name: HA Compatibility
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    name: HA ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - min
+          - latest
+          - beta
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: true
+          python-version: "3.14"
+
+      - name: Install dependencies (min from hacs.json)
+        if: matrix.target == 'min'
+        run: |
+          min_ha=$(jq -r .homeassistant hacs.json)
+          uv sync --frozen --dev
+          uv pip install "pytest-homeassistant[bluetooth]==${min_ha}"
+
+      - name: Install dependencies (latest stable)
+        if: matrix.target == 'latest'
+        run: uv sync --dev --upgrade
+
+      - name: Install dependencies (beta)
+        if: matrix.target == 'beta'
+        run: uv sync --dev --upgrade --prerelease-package pytest-homeassistant=allow --prerelease-package homeassistant=allow
+
+      - name: Print installed Home Assistant versions
+        run: uv pip show homeassistant pytest-homeassistant
+
+      - name: Run pytest
+        run: uv run --no-sync pytest
+
+      - name: Run ty
+        run: uv run --no-sync ty check custom_components tests
