@@ -94,10 +94,6 @@ DATA_SERIES = "series"
 _LOGGER = logging.getLogger(__name__)
 
 
-class HuaweiSolarServiceException(Exception):
-    """Exception while executing Huawei Solar Service Call."""
-
-
 #############################################
 # Device validation and retrieval functions #
 #############################################
