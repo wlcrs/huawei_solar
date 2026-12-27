@@ -6,7 +6,6 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass
-from itertools import chain
 from typing import Any, override
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
@@ -128,6 +127,43 @@ SMARTLOAD_SWITCH_DESCRIPTIONS: tuple[HuaweiSolarSwitchEntityDescription, ...] = 
 )
 
 
+def _get_config_switch_entity_specs(
+    device: HuaweiSolarDevice,
+) -> list[tuple[HuaweiSolarSwitchEntityDescription, bool]]:
+    """Return (description, on_battery_device) pairs for configuration switches."""
+    specs: list[tuple[HuaweiSolarSwitchEntityDescription, bool]] = []
+
+    if isinstance(device, SUN2000Device):
+        specs.extend((desc, False) for desc in INVERTER_SWITCH_DESCRIPTIONS)
+        if device.supports_off_grid_switch:
+            specs.append((BACKUP_SWITCH_TO_OFF_GRID_SWITCH_DESCRIPTION, False))
+        if device.battery_type != rv.StorageProductModel.NONE:
+            if device.supports_capacity_control:
+                specs.extend(
+                    (desc, True)
+                    for desc in ENERGY_STORAGE_WITH_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
+                )
+            else:
+                specs.extend(
+                    (desc, True)
+                    for desc in ENERGY_STORAGE_WITHOUT_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
+                )
+            if device.supports_ess_low_power:
+                specs.append((ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION, True))
+    elif isinstance(device, SChargerDevice) and device.supports_random_delay:
+        specs.extend((desc, False) for desc in CHARGER_SWITCH_DESCRIPTIONS)
+    elif isinstance(device, SmartAcGunDevice):
+        specs.extend((desc, False) for desc in SMART_AC_GUN_SWITCH_DESCRIPTIONS)
+    elif isinstance(device, SmartLoadDevice):
+        specs.extend((desc, False) for desc in SMARTLOAD_SWITCH_DESCRIPTIONS)
+
+    return [
+        (desc, on_battery_device)
+        for desc, on_battery_device in specs
+        if not is_held_by_energy_manager(device, desc.key)
+    ]
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HuaweiSolarConfigEntry,
@@ -153,99 +189,34 @@ async def async_setup_entry(
         ] = []
 
         if isinstance(ucs, HuaweiSolarInverterData):
-            # This entity dependens on DEVICE_STATUS which is already read by the inverter_update_coordinator
+            # This entity depends on DEVICE_STATUS which is already read by update_coordinator
             slave_entities.append(
                 HuaweiSolarOnOffSwitchEntity(
                     ucs.update_coordinator, ucs.device, ucs.device_info
                 )
             )
 
-            slave_entities.extend(
-                [
-                    HuaweiSolarSwitchEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        entity_description,
-                        ucs.device_info,
-                    )
-                    for entity_description in INVERTER_SWITCH_DESCRIPTIONS
-                ]
-            )
-
-            if ucs.device.supports_off_grid_switch:
-                slave_entities.append(
-                    HuaweiSolarSwitchEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        BACKUP_SWITCH_TO_OFF_GRID_SWITCH_DESCRIPTION,
-                        ucs.device_info,
-                    )
-                )
-
-            if ucs.connected_energy_storage:
-                if ucs.device.supports_capacity_control:
-                    slave_entities.extend(
-                        HuaweiSolarSwitchEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            entity_description,
-                            ucs.connected_energy_storage,
-                        )
-                        for entity_description in ENERGY_STORAGE_WITH_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
-                    )
-                else:
-                    slave_entities.extend(
-                        HuaweiSolarSwitchEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            entity_description,
-                            ucs.connected_energy_storage,
-                        )
-                        for entity_description in ENERGY_STORAGE_WITHOUT_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
-                    )
-
-                if ucs.device.supports_ess_low_power:
-                    slave_entities.append(
-                        HuaweiSolarSwitchEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION,
-                            ucs.connected_energy_storage,
-                        )
-                    )
-
-        if isinstance(ucs.device, SChargerDevice) and ucs.device.supports_random_delay:
-            slave_entities.extend(
+        for entity_description, on_battery_device in _get_config_switch_entity_specs(
+            ucs.device
+        ):
+            if (
+                on_battery_device
+                and isinstance(ucs, HuaweiSolarInverterData)
+                and ucs.connected_energy_storage is not None
+            ):
+                device_info = ucs.connected_energy_storage
+            else:
+                device_info = ucs.device_info
+            slave_entities.append(
                 HuaweiSolarSwitchEntity(
                     ucs.configuration_update_coordinator,
                     ucs.device,
                     entity_description,
-                    ucs.device_info,
+                    device_info,
                 )
-                for entity_description in CHARGER_SWITCH_DESCRIPTIONS
-            )
-
-        if isinstance(ucs.device, SmartAcGunDevice):
-            slave_entities.extend(
-                HuaweiSolarSwitchEntity(
-                    ucs.configuration_update_coordinator,
-                    ucs.device,
-                    entity_description,
-                    ucs.device_info,
-                )
-                for entity_description in SMART_AC_GUN_SWITCH_DESCRIPTIONS
             )
 
         if isinstance(ucs.device, SmartLoadDevice):
-            slave_entities.extend(
-                HuaweiSolarSwitchEntity(
-                    ucs.configuration_update_coordinator,
-                    ucs.device,
-                    entity_description,
-                    ucs.device_info,
-                )
-                for entity_description in SMARTLOAD_SWITCH_DESCRIPTIONS
-            )
             slave_entities.append(
                 SmartLoadSwitchEntity(
                     ucs.update_coordinator,
@@ -685,34 +656,9 @@ class HuaweiSolarOnOffSwitchEntity(HuaweiSolarCoordinatorEntity, SwitchEntity):
 
 def get_switch_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
     """Get registers needed for configuration update coordinator from switch platform."""
-    descriptions: list[HuaweiSolarSwitchEntityDescription] = []
-    if isinstance(device, SUN2000Device):
-        descriptions.extend(INVERTER_SWITCH_DESCRIPTIONS)
-        if device.supports_off_grid_switch:
-            descriptions.append(BACKUP_SWITCH_TO_OFF_GRID_SWITCH_DESCRIPTION)
-        if device.battery_type != rv.StorageProductModel.NONE:
-            if device.supports_capacity_control:
-                descriptions.extend(
-                    ENERGY_STORAGE_WITH_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
-                )
-            else:
-                descriptions.extend(
-                    ENERGY_STORAGE_WITHOUT_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
-                )
-            if device.supports_ess_low_power:
-                descriptions.append(ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION)
-    elif isinstance(device, SChargerDevice) and device.supports_random_delay:
-        descriptions.extend(CHARGER_SWITCH_DESCRIPTIONS)
-    elif isinstance(device, SmartAcGunDevice):
-        descriptions.extend(SMART_AC_GUN_SWITCH_DESCRIPTIONS)
-    elif isinstance(device, SmartLoadDevice):
-        descriptions.extend(SMARTLOAD_SWITCH_DESCRIPTIONS)
-
-    return set(
-        chain.from_iterable(
-            desc.context["register_names"]
-            for desc in descriptions
-            if desc.entity_registry_enabled_default
-            and not is_held_by_energy_manager(device, desc.key)
-        )
-    )
+    return {
+        reg
+        for desc, _ in _get_config_switch_entity_specs(device)
+        if desc.entity_registry_enabled_default
+        for reg in desc.context["register_names"]
+    }

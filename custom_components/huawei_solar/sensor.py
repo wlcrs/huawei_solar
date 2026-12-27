@@ -1,6 +1,6 @@
 """Support for Huawei inverter monitoring API."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, ClassVar, override
@@ -1227,61 +1227,59 @@ def _create_battery_unit_entities(
     return entities
 
 
+def _inverter_sensor_descriptions(
+    device: SUN2000Device,
+) -> list[HuaweiSolarSensorEntityDescription]:
+    descriptions = list(INVERTER_SENSOR_DESCRIPTIONS)
+    descriptions.extend(get_pv_entity_descriptions(device.pv_string_count))
+    if device.has_optimizers:
+        descriptions.extend(OPTIMIZER_SENSOR_DESCRIPTIONS)
+    return descriptions
+
+
+def _power_meter_sensor_descriptions(
+    device: SUN2000Device,
+) -> tuple[HuaweiSolarSensorEntityDescription, ...]:
+    if device.power_meter_type == rv.MeterType.SINGLE_PHASE:
+        return SINGLE_PHASE_METER_ENTITY_DESCRIPTIONS
+    if device.power_meter_type == rv.MeterType.THREE_PHASE:
+        return THREE_PHASE_METER_ENTITY_DESCRIPTIONS
+    return ()
+
+
+def _energy_storage_sensor_descriptions(
+    device: SUN2000Device,
+) -> list[HuaweiSolarSensorEntityDescription]:
+    descriptions = list(BATTERIES_SENSOR_DESCRIPTIONS)
+    if device.battery_type != rv.StorageProductModel.LG_RESU:
+        descriptions.extend(BATTERIES_ENERGY_SENSOR_DESCRIPTIONS)
+    return descriptions
+
+
 def create_sun2000_entities(
     ucs: HuaweiSolarInverterData, *, has_emma: bool = False
 ) -> list[SensorEntity]:
     """Create SUN2000 sensor entities."""
-    entities_to_add: list[SensorEntity] = []
-
-    entities_to_add.extend(
+    entities_to_add: list[SensorEntity] = [
         HuaweiSolarSensorEntity(
             ucs.update_coordinator,
             entity_description,
             ucs.device_info,
         )
-        for entity_description in INVERTER_SENSOR_DESCRIPTIONS
-    )
+        for entity_description in _inverter_sensor_descriptions(ucs.device)
+    ]
     entities_to_add.append(
         HuaweiSolarAlarmSensorEntity(ucs.update_coordinator, ucs.device_info)
     )
 
-    entities_to_add.extend(
-        HuaweiSolarSensorEntity(
-            ucs.update_coordinator,
-            entity_description,
-            ucs.device_info,
-        )
-        for entity_description in get_pv_entity_descriptions(ucs.device.pv_string_count)
-    )
-
-    if ucs.device.has_optimizers:
-        entities_to_add.extend(
-            HuaweiSolarSensorEntity(
-                ucs.update_coordinator,
-                entity_description,
-                ucs.device_info,
-            )
-            for entity_description in OPTIMIZER_SENSOR_DESCRIPTIONS
-        )
-
-    if ucs.device.power_meter_type == rv.MeterType.SINGLE_PHASE:
+    if meter_descriptions := _power_meter_sensor_descriptions(ucs.device):
         assert ucs.power_meter_update_coordinator
         assert ucs.power_meter
         entities_to_add.extend(
             HuaweiSolarSensorEntity(
                 ucs.power_meter_update_coordinator, entity_description, ucs.power_meter
             )
-            for entity_description in SINGLE_PHASE_METER_ENTITY_DESCRIPTIONS
-        )
-
-    elif ucs.device.power_meter_type == rv.MeterType.THREE_PHASE:
-        assert ucs.power_meter_update_coordinator
-        assert ucs.power_meter
-        entities_to_add.extend(
-            HuaweiSolarSensorEntity(
-                ucs.power_meter_update_coordinator, entity_description, ucs.power_meter
-            )
-            for entity_description in THREE_PHASE_METER_ENTITY_DESCRIPTIONS
+            for entity_description in meter_descriptions
         )
 
     if (
@@ -1307,18 +1305,8 @@ def create_sun2000_entities(
                 entity_description,
                 ucs.connected_energy_storage,
             )
-            for entity_description in BATTERIES_SENSOR_DESCRIPTIONS
+            for entity_description in _energy_storage_sensor_descriptions(ucs.device)
         )
-
-        if ucs.device.battery_type != rv.StorageProductModel.LG_RESU:
-            entities_to_add.extend(
-                HuaweiSolarSensorEntity(
-                    ucs.energy_storage_update_coordinator,
-                    entity_description,
-                    ucs.connected_energy_storage,
-                )
-                for entity_description in BATTERIES_ENERGY_SENSOR_DESCRIPTIONS
-            )
 
         if ucs.configuration_update_coordinator:
             if (
@@ -1856,6 +1844,19 @@ EMMA_EXPORT_CONTROL_MODE_DESCRIPTION = HuaweiSolarSensorEntityDescription(
 )
 
 
+def _emma_sensor_descriptions(
+    device: EMMADevice, *, has_battery: bool
+) -> list[HuaweiSolarSensorEntityDescription]:
+    descriptions = list(EMMA_SENSOR_DESCRIPTIONS)
+    if device.supports_system_state:
+        descriptions.append(EMMA_SYSTEM_STATE_DESCRIPTION)
+    if device.supports_active_alarm_counts:
+        descriptions.extend(EMMA_ACTIVE_ALARM_COUNT_DESCRIPTIONS)
+    if has_battery:
+        descriptions.extend(EMMA_BATTERY_SENSOR_DESCRIPTIONS)
+    return descriptions
+
+
 def create_emma_entities(
     ucs: HuaweiSolarDeviceData, *, has_battery: bool = True
 ) -> list[SensorEntity]:
@@ -1866,30 +1867,10 @@ def create_emma_entities(
         HuaweiSolarSensorEntity(
             ucs.update_coordinator, entity_description, ucs.device_info
         )
-        for entity_description in EMMA_SENSOR_DESCRIPTIONS
+        for entity_description in _emma_sensor_descriptions(
+            ucs.device, has_battery=has_battery
+        )
     ]
-
-    if ucs.device.supports_system_state:
-        entities.append(
-            HuaweiSolarSensorEntity(
-                ucs.update_coordinator, EMMA_SYSTEM_STATE_DESCRIPTION, ucs.device_info
-            )
-        )
-    if ucs.device.supports_active_alarm_counts:
-        entities.extend(
-            HuaweiSolarSensorEntity(
-                ucs.update_coordinator, entity_description, ucs.device_info
-            )
-            for entity_description in EMMA_ACTIVE_ALARM_COUNT_DESCRIPTIONS
-        )
-
-    if has_battery:
-        entities.extend(
-            HuaweiSolarSensorEntity(
-                ucs.update_coordinator, entity_description, ucs.device_info
-            )
-            for entity_description in EMMA_BATTERY_SENSOR_DESCRIPTIONS
-        )
 
     if ucs.configuration_update_coordinator:
         if ucs.device.supports_power_limited_grid_connection:
@@ -3498,103 +3479,64 @@ def get_inverter_sensor_registers(device: SUN2000Device) -> set[rn.RegisterName]
     """Get registers needed for inverter update coordinator."""
     registers = {
         desc.register_name
-        for desc in INVERTER_SENSOR_DESCRIPTIONS
+        for desc in _inverter_sensor_descriptions(device)
         if desc.entity_registry_enabled_default
     }
     registers.update(HuaweiSolarAlarmSensorEntity.ALARM_REGISTERS)
-    registers.update(
-        desc.register_name
-        for desc in get_pv_entity_descriptions(device.pv_string_count)
-        if desc.entity_registry_enabled_default
-    )
-    if device.has_optimizers:
-        registers.update(
-            desc.register_name
-            for desc in OPTIMIZER_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        )
     return registers
 
 
 def get_power_meter_sensor_registers(device: SUN2000Device) -> set[rn.RegisterName]:
     """Get registers needed for power meter update coordinator."""
-    if device.power_meter_type == rv.MeterType.THREE_PHASE:
-        return {
-            desc.register_name
-            for desc in THREE_PHASE_METER_ENTITY_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
-    if device.power_meter_type == rv.MeterType.SINGLE_PHASE:
-        return {
-            desc.register_name
-            for desc in SINGLE_PHASE_METER_ENTITY_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
-    return set()
+    return {
+        desc.register_name
+        for desc in _power_meter_sensor_descriptions(device)
+        if desc.entity_registry_enabled_default
+    }
 
 
 def get_energy_storage_sensor_registers(device: SUN2000Device) -> set[rn.RegisterName]:
     """Get registers needed for energy storage update coordinator."""
     return {
         desc.register_name
-        for desc in BATTERIES_SENSOR_DESCRIPTIONS
+        for desc in _energy_storage_sensor_descriptions(device)
         if desc.entity_registry_enabled_default
     }
 
 
+def _device_sensor_descriptions(
+    device: HuaweiSolarDevice,
+) -> Sequence[HuaweiSolarSensorEntityDescription]:
+    """Return main-coordinator sensor descriptions for non-inverter devices."""
+    if isinstance(device, EMMADevice):
+        return _emma_sensor_descriptions(device, has_battery=device.has_battery)
+    if isinstance(device, SChargerDevice):
+        return CHARGER_SENSOR_DESCRIPTIONS
+    if isinstance(device, SmartAcGunDevice):
+        return SMART_AC_GUN_SENSOR_DESCRIPTIONS
+    if isinstance(device, SDongleDevice):
+        return SDONGLE_SENSOR_DESCRIPTIONS
+    if isinstance(device, MeterDevice):
+        return _meter_sensor_descriptions(device)
+    if isinstance(device, SmartGuardDevice):
+        return _smartguard_sensor_descriptions(device)
+    if isinstance(device, SmartLoadDevice):
+        return SMARTLOAD_SENSOR_DESCRIPTIONS
+    if isinstance(device, SmartLoggerDevice):
+        return SMARTLOGGER_SENSOR_DESCRIPTIONS
+    return ()
+
+
 def get_device_sensor_registers(device: HuaweiSolarDevice) -> set[rn.RegisterName]:
     """Get registers needed for non-inverter device update coordinator."""
-    if isinstance(device, EMMADevice):
-        return {
-            desc.register_name
-            for desc in EMMA_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
-    if isinstance(device, SChargerDevice):
-        return {
-            desc.register_name
-            for desc in CHARGER_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
-    if isinstance(device, SmartAcGunDevice):
-        return {
-            desc.register_name
-            for desc in SMART_AC_GUN_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
-    if isinstance(device, SDongleDevice):
-        return {
-            desc.register_name
-            for desc in SDONGLE_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
-    if isinstance(device, MeterDevice):
-        return {
-            desc.register_name
-            for desc in _meter_sensor_descriptions(device)
-            if desc.entity_registry_enabled_default
-        }
-    if isinstance(device, SmartGuardDevice):
-        return {
-            desc.register_name
-            for desc in _smartguard_sensor_descriptions(device)
-            if desc.entity_registry_enabled_default
-        }
-    if isinstance(device, SmartLoadDevice):
-        return {
-            desc.register_name
-            for desc in SMARTLOAD_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
+    registers = {
+        desc.register_name
+        for desc in _device_sensor_descriptions(device)
+        if desc.entity_registry_enabled_default
+    }
     if isinstance(device, SmartLoggerDevice):
-        registers = {
-            desc.register_name
-            for desc in SMARTLOGGER_SENSOR_DESCRIPTIONS
-            if desc.entity_registry_enabled_default
-        }
         registers.update(HuaweiSolarAlarmSensorEntity.SMARTLOGGER_ALARM_REGISTERS)
-        return registers
-    return set()
+    return registers
 
 
 def get_configuration_sensor_registers(
@@ -3604,6 +3546,11 @@ def get_configuration_sensor_registers(
     registers: set[rn.RegisterName] = set()
     if isinstance(device, SUN2000Device):
         has_emma = isinstance(device.primary_device, EMMADevice)
+        if (
+            not isinstance(device.primary_device, (EMMADevice, SmartLoggerDevice))
+            and has_write_permission
+        ):
+            registers.update(HuaweiSolarActivePowerControlModeEntity.REGISTER_NAMES)
         if device.battery_type != rv.StorageProductModel.NONE:
             if (
                 not has_emma
@@ -3617,6 +3564,9 @@ def get_configuration_sensor_registers(
             registers.update(HuaweiSolarForcibleChargeEntity.REGISTER_NAMES)
             if device.supports_capacity_control:
                 registers.add(rn.STORAGE_CAPACITY_CONTROL_PERIODS)
+    elif isinstance(device, EMMADevice):
+        if device.supports_capacity_control:
+            registers.add(rn.EMMA_CAPACITY_CONTROL_PERIODS)
     elif isinstance(device, SChargerDevice):
         registers.update(
             desc.register_name

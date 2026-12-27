@@ -3,7 +3,6 @@
 import logging
 from dataclasses import dataclass
 from enum import IntEnum
-from itertools import chain
 from typing import cast, overload, override
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
@@ -141,6 +140,114 @@ SMARTLOAD_SELECT_DESCRIPTIONS: tuple[HuaweiSolarSelectEntityDescription, ...] = 
 )
 
 
+def _get_select_entity_specs(
+    device: HuaweiSolarDevice, *, has_inverter_battery: bool = False
+) -> list[tuple[HuaweiSolarSelectEntityDescription, bool, list[str] | None]]:
+    """Return (description, on_battery_device, custom_options) pairs for a device."""
+    specs: list[tuple[HuaweiSolarSelectEntityDescription, bool, list[str] | None]] = []
+
+    if isinstance(device, EMMADevice):
+        if device.has_battery or has_inverter_battery:
+            specs.extend(
+                (desc, False, None) for desc in EMMA_BATTERY_SELECT_DESCRIPTIONS
+            )
+        else:
+            _LOGGER.debug(
+                "No battery detected for EMMA %s. Skipping EMMA battery select entities",
+                device.serial_number,
+            )
+
+        if device.supports_capacity_control:
+            _LOGGER.debug(
+                "Adding capacity control select entities for EMMA %s",
+                device.serial_number,
+            )
+            specs.extend(
+                (desc, False, None)
+                for desc in EMMA_CAPACITY_CONTROL_SELECT_DESCRIPTIONS
+            )
+        else:
+            _LOGGER.debug(
+                "Capacity control is not supported by EMMA %s",
+                device.serial_number,
+            )
+
+    elif isinstance(device, SmartAcGunDevice):
+        specs.extend((desc, False, None) for desc in SMART_AC_GUN_SELECT_DESCRIPTIONS)
+
+    elif isinstance(device, SmartLoadDevice):
+        specs.extend((desc, False, None) for desc in SMARTLOAD_SELECT_DESCRIPTIONS)
+
+    elif isinstance(device, SUN2000Device):
+        if device.supports_backup_voltage:
+            specs.append(
+                (BACKUP_VOLTAGE_INDEPENDENT_OPERATION_SELECT_DESCRIPTION, False, None)
+            )
+
+        if device.supports_active_power_limitation_mode:
+            specs.append((ACTIVE_POWER_LIMITATION_MODE_SELECT_DESCRIPTION, False, None))
+
+        if device.battery_type != rv.StorageProductModel.NONE:
+            if device.battery_type == rv.StorageProductModel.HUAWEI_LUNA2000:
+                specs.extend(
+                    (desc, True, None) for desc in ENERGY_STORAGE_SWITCH_DESCRIPTIONS
+                )
+
+            # The options depend on the type of battery and feature mask 30283
+            battery_working_modes: dict[
+                rv.StorageProductModel, tuple[rv.StorageWorkingModesC, ...]
+            ] = {
+                rv.StorageProductModel.HUAWEI_LUNA2000: (
+                    rv.StorageWorkingModesC.MAXIMISE_SELF_CONSUMPTION,
+                    rv.StorageWorkingModesC.FULLY_FED_TO_GRID,
+                    rv.StorageWorkingModesC.TIME_OF_USE_LUNA2000,
+                ),
+                rv.StorageProductModel.LG_RESU: (
+                    rv.StorageWorkingModesC.FIXED_CHARGE_DISCHARGE,
+                    rv.StorageWorkingModesC.MAXIMISE_SELF_CONSUMPTION,
+                    rv.StorageWorkingModesC.TIME_OF_USE_LG,
+                ),
+            }
+            available_modes = list(
+                battery_working_modes.get(
+                    device.battery_type,
+                    (
+                        swm
+                        for swm in rv.StorageWorkingModesC
+                        if swm != rv.StorageWorkingModesC.THIRD_PARTY_CONTROL
+                    ),
+                )
+            )
+            if device.supports_third_party_control:
+                available_modes.append(rv.StorageWorkingModesC.THIRD_PARTY_CONTROL)
+
+            specs.append(
+                (
+                    HuaweiSolarSelectEntityDescription(
+                        key=rn.STORAGE_WORKING_MODE_SETTINGS,
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                    True,
+                    [mode.name.lower() for mode in available_modes],
+                )
+            )
+            if device.supports_capacity_control:
+                _LOGGER.debug(
+                    "Adding capacity control switch entities for %s",
+                    device.serial_number,
+                )
+                specs.extend(
+                    (desc, True, None) for desc in CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
+                )
+            else:
+                _LOGGER.debug(
+                    "Storage capacity control is not supported by inverter %s",
+                    device.serial_number,
+                )
+
+    return specs
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HuaweiSolarConfigEntry,
@@ -163,160 +270,26 @@ async def async_setup_entry(
         if not ucs.configuration_update_coordinator:
             continue
 
-        slave_entities: list[HuaweiSolarSelectEntity] = []
-        if isinstance(ucs.device, EMMADevice):
-            if ucs.device.has_battery or has_inverter_battery:
-                for entity_description in EMMA_BATTERY_SELECT_DESCRIPTIONS:
-                    slave_entities.append(
-                        HuaweiSolarSelectEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            entity_description,
-                            ucs.device_info,
-                        )
-                    )
+        for entity_description, on_battery_device, options in _get_select_entity_specs(
+            ucs.device, has_inverter_battery=has_inverter_battery
+        ):
+            if (
+                on_battery_device
+                and isinstance(ucs, HuaweiSolarInverterData)
+                and ucs.connected_energy_storage is not None
+            ):
+                device_info = ucs.connected_energy_storage
             else:
-                _LOGGER.debug(
-                    "No battery detected for EMMA %s. Skipping EMMA battery select entities",
-                    ucs.device.serial_number,
-                )
-
-            if ucs.device.supports_capacity_control:
-                _LOGGER.debug(
-                    "Adding capacity control select entities for EMMA %s",
-                    ucs.device.serial_number,
-                )
-                slave_entities.extend(
-                    HuaweiSolarSelectEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        entity_description,
-                        ucs.device_info,
-                    )
-                    for entity_description in EMMA_CAPACITY_CONTROL_SELECT_DESCRIPTIONS
-                )
-            else:
-                _LOGGER.debug(
-                    "Capacity control is not supported by EMMA %s",
-                    ucs.device.serial_number,
-                )
-
-        if isinstance(ucs.device, SmartAcGunDevice):
-            slave_entities.extend(
+                device_info = ucs.device_info
+            entities_to_add.append(
                 HuaweiSolarSelectEntity(
                     ucs.configuration_update_coordinator,
                     ucs.device,
                     entity_description,
-                    ucs.device_info,
+                    device_info,
+                    options=options,
                 )
-                for entity_description in SMART_AC_GUN_SELECT_DESCRIPTIONS
             )
-
-        if isinstance(ucs.device, SmartLoadDevice):
-            slave_entities.extend(
-                HuaweiSolarSelectEntity(
-                    ucs.configuration_update_coordinator,
-                    ucs.device,
-                    entity_description,
-                    ucs.device_info,
-                )
-                for entity_description in SMARTLOAD_SELECT_DESCRIPTIONS
-            )
-
-        if isinstance(ucs, HuaweiSolarInverterData):
-            if ucs.device.supports_backup_voltage:
-                slave_entities.append(
-                    HuaweiSolarSelectEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        BACKUP_VOLTAGE_INDEPENDENT_OPERATION_SELECT_DESCRIPTION,
-                        ucs.device_info,
-                    )
-                )
-
-            if ucs.device.supports_active_power_limitation_mode:
-                slave_entities.append(
-                    HuaweiSolarSelectEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        ACTIVE_POWER_LIMITATION_MODE_SELECT_DESCRIPTION,
-                        ucs.device_info,
-                    )
-                )
-
-            if ucs.connected_energy_storage:
-                if ucs.device.battery_type == rv.StorageProductModel.HUAWEI_LUNA2000:
-                    slave_entities.extend(
-                        HuaweiSolarSelectEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            entity_description,
-                            ucs.connected_energy_storage,
-                        )
-                        for entity_description in ENERGY_STORAGE_SWITCH_DESCRIPTIONS
-                    )
-
-                # The options depend on the type of battery and feature mask 30283
-                battery_working_modes: dict[
-                    rv.StorageProductModel, tuple[rv.StorageWorkingModesC, ...]
-                ] = {
-                    rv.StorageProductModel.HUAWEI_LUNA2000: (
-                        rv.StorageWorkingModesC.MAXIMISE_SELF_CONSUMPTION,
-                        rv.StorageWorkingModesC.FULLY_FED_TO_GRID,
-                        rv.StorageWorkingModesC.TIME_OF_USE_LUNA2000,
-                    ),
-                    rv.StorageProductModel.LG_RESU: (
-                        rv.StorageWorkingModesC.FIXED_CHARGE_DISCHARGE,
-                        rv.StorageWorkingModesC.MAXIMISE_SELF_CONSUMPTION,
-                        rv.StorageWorkingModesC.TIME_OF_USE_LG,
-                    ),
-                }
-                available_modes = list(
-                    battery_working_modes.get(
-                        ucs.device.battery_type,
-                        (
-                            swm
-                            for swm in rv.StorageWorkingModesC
-                            if swm != rv.StorageWorkingModesC.THIRD_PARTY_CONTROL
-                        ),
-                    )
-                )
-                if ucs.device.supports_third_party_control:
-                    available_modes.append(rv.StorageWorkingModesC.THIRD_PARTY_CONTROL)
-
-                slave_entities.append(
-                    HuaweiSolarSelectEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        HuaweiSolarSelectEntityDescription(
-                            key=rn.STORAGE_WORKING_MODE_SETTINGS,
-                            entity_category=EntityCategory.CONFIG,
-                        ),
-                        ucs.connected_energy_storage,
-                        options=[mode.name.lower() for mode in available_modes],
-                    )
-                )
-                if ucs.device.supports_capacity_control:
-                    _LOGGER.debug(
-                        "Adding capacity control switch entities for %s",
-                        ucs.device.serial_number,
-                    )
-                    slave_entities.extend(
-                        HuaweiSolarSelectEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            entity_description,
-                            ucs.connected_energy_storage,
-                        )
-                        for entity_description in CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
-                    )
-                else:
-                    _LOGGER.debug(
-                        "Storage capacity control is not supported by inverter %s",
-                        ucs.device.serial_number,
-                    )
-
-        entities_to_add.extend(slave_entities)
 
     async_add_entities(entities_to_add)
 
@@ -408,36 +381,9 @@ class HuaweiSolarSelectEntity(HuaweiSolarCoordinatorEntity, SelectEntity):
 
 def get_select_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
     """Get registers needed for select entities."""
-    descriptions: list[HuaweiSolarSelectEntityDescription] = []
-    extra_registers: set[RegisterName] = set()
-
-    if isinstance(device, EMMADevice):
-        if device.has_battery:
-            descriptions.extend(EMMA_BATTERY_SELECT_DESCRIPTIONS)
-        if device.supports_capacity_control:
-            descriptions.extend(EMMA_CAPACITY_CONTROL_SELECT_DESCRIPTIONS)
-    elif isinstance(device, SmartAcGunDevice):
-        descriptions.extend(SMART_AC_GUN_SELECT_DESCRIPTIONS)
-    elif isinstance(device, SmartLoadDevice):
-        descriptions.extend(SMARTLOAD_SELECT_DESCRIPTIONS)
-    elif isinstance(device, SUN2000Device):
-        if device.supports_backup_voltage:
-            descriptions.append(BACKUP_VOLTAGE_INDEPENDENT_OPERATION_SELECT_DESCRIPTION)
-        if device.supports_active_power_limitation_mode:
-            descriptions.append(ACTIVE_POWER_LIMITATION_MODE_SELECT_DESCRIPTION)
-        if device.battery_type != rv.StorageProductModel.NONE:
-            if device.battery_type == rv.StorageProductModel.HUAWEI_LUNA2000:
-                descriptions.extend(ENERGY_STORAGE_SWITCH_DESCRIPTIONS)
-            extra_registers.add(rn.STORAGE_WORKING_MODE_SETTINGS)
-            if device.supports_capacity_control:
-                descriptions.extend(CAPACITY_CONTROL_SWITCH_DESCRIPTIONS)
-
-    registers = set(
-        chain.from_iterable(
-            desc.context["register_names"]
-            for desc in descriptions
-            if desc.entity_registry_enabled_default
-        )
-    )
-    registers.update(extra_registers)
-    return registers
+    return {
+        reg
+        for desc, _, _ in _get_select_entity_specs(device)
+        if desc.entity_registry_enabled_default
+        for reg in desc.context["register_names"]
+    }

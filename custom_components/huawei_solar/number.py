@@ -3,7 +3,6 @@
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from itertools import chain
 from typing import override
 
 from homeassistant.components.number import (
@@ -383,6 +382,126 @@ SMARTLOAD_NUMBER_DESCRIPTIONS: tuple[HuaweiSolarNumberEntityDescription, ...] = 
 )
 
 
+def _get_number_entity_specs(
+    device: HuaweiSolarDevice, *, has_inverter_battery: bool = False
+) -> list[tuple[HuaweiSolarNumberEntityDescription, bool]]:
+    """Return (description, on_battery_device) pairs for a device."""
+    specs: list[tuple[HuaweiSolarNumberEntityDescription, bool]] = []
+
+    if isinstance(device, EMMADevice):
+        if device.supports_power_limited_grid_connection:
+            specs.extend(
+                (desc, False)
+                for desc in EMMA_POWER_LIMITED_GRID_CONNECTION_NUMBER_DESCRIPTIONS
+            )
+        else:
+            _LOGGER.debug(
+                "Power-limited grid connection not supported on EMMA %s. Skipping feed-in limit number entities",
+                device.serial_number,
+            )
+
+        if device.has_battery or has_inverter_battery:
+            specs.extend((desc, False) for desc in EMMA_BATTERY_NUMBER_DESCRIPTIONS)
+        else:
+            _LOGGER.debug(
+                "No battery detected on EMMA %s. Skipping EMMA battery number entities",
+                device.serial_number,
+            )
+
+        if device.supports_capacity_control:
+            _LOGGER.debug(
+                "Adding capacity control number entities on EMMA %s",
+                device.serial_number,
+            )
+            specs.extend(
+                (desc, False) for desc in EMMA_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS
+            )
+        else:
+            _LOGGER.debug(
+                "Capacity control not supported on EMMA %s. Skipping capacity control number entities",
+                device.serial_number,
+            )
+
+    elif isinstance(device, SChargerDevice):
+        specs.extend((desc, False) for desc in CHARGER_NUMBER_DESCRIPTIONS)
+
+    elif isinstance(device, SmartAcGunDevice):
+        specs.extend((desc, False) for desc in SMART_AC_GUN_NUMBER_DESCRIPTIONS)
+
+    elif isinstance(device, SmartLoadDevice):
+        specs.extend((desc, False) for desc in SMARTLOAD_NUMBER_DESCRIPTIONS)
+
+    elif isinstance(device, SUN2000Device):
+        specs.extend((desc, False) for desc in INVERTER_NUMBER_DESCRIPTIONS)
+
+        if device.supports_active_power_fail_safe:
+            specs.append((ACTIVE_POWER_FAIL_SAFE_THRESHOLD_NUMBER_DESCRIPTION, False))
+
+        if device.battery_type != rv.StorageProductModel.NONE:
+            specs.extend((desc, True) for desc in ENERGY_STORAGE_NUMBER_DESCRIPTIONS)
+
+            if device.supports_charge_from_grid_power:
+                specs.append(
+                    (STORAGE_POWER_OF_CHARGE_FROM_GRID_NUMBER_DESCRIPTION, False)
+                )
+
+            if device.supports_dongle_charge_power_limit:
+                specs.append(
+                    (
+                        DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER_NUMBER_DESCRIPTION,
+                        True,
+                    )
+                )
+
+            if device.supports_discharge_power_adjustment:
+                specs.append(
+                    (
+                        STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE_NUMBER_DESCRIPTION,
+                        True,
+                    )
+                )
+                specs.append((STORAGE_ADJUSTMENT_DEADBAND_NUMBER_DESCRIPTION, True))
+
+            if device.supports_capacity_control:
+                _LOGGER.debug(
+                    "Adding capacity control number entities on device %s",
+                    device.serial_number,
+                )
+                capacity_descriptions = CAPACITY_CONTROL_NUMBER_DESCRIPTIONS
+            else:
+                _LOGGER.debug(
+                    "Capacity control not supported on slave %s. Skipping capacity control number entities",
+                    device.serial_number,
+                )
+                capacity_descriptions = NON_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS
+
+            has_luna2000 = rv.StorageProductModel.HUAWEI_LUNA2000 in (
+                device.battery_1_type,
+                device.battery_2_type,
+            )
+            for entity_description in capacity_descriptions:
+                adjusted_description = (
+                    replace(entity_description, native_min_value=12)
+                    if (
+                        entity_description.key == rn.STORAGE_DISCHARGING_CUTOFF_CAPACITY
+                        and not has_luna2000
+                    )
+                    else entity_description
+                )
+                specs.append((adjusted_description, True))
+        else:
+            _LOGGER.debug(
+                "No battery detected on slave %s. Skipping energy storage number entities",
+                device.client.unit_id,
+            )
+
+    return [
+        (desc, on_battery_device)
+        for desc, on_battery_device in specs
+        if not is_held_by_energy_manager(device, desc.key)
+    ]
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HuaweiSolarConfigEntry,
@@ -404,210 +523,25 @@ async def async_setup_entry(
     for ucs in device_datas:
         if not ucs.configuration_update_coordinator:
             continue
-        slave_entities: list[HuaweiSolarNumberEntity] = []
-        if isinstance(ucs.device, EMMADevice):
-            if ucs.device.supports_power_limited_grid_connection:
-                slave_entities.extend(
-                    HuaweiSolarNumberEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        entity_description,
-                        ucs.device_info,
-                    )
-                    for entity_description in EMMA_POWER_LIMITED_GRID_CONNECTION_NUMBER_DESCRIPTIONS
-                )
+        for entity_description, on_battery_device in _get_number_entity_specs(
+            ucs.device, has_inverter_battery=has_inverter_battery
+        ):
+            if (
+                on_battery_device
+                and isinstance(ucs, HuaweiSolarInverterData)
+                and ucs.connected_energy_storage is not None
+            ):
+                device_info = ucs.connected_energy_storage
             else:
-                _LOGGER.debug(
-                    "Power-limited grid connection not supported on EMMA %s. Skipping feed-in limit number entities",
-                    ucs.device.serial_number,
-                )
-
-            if ucs.device.has_battery or has_inverter_battery:
-                slave_entities.extend(
-                    HuaweiSolarNumberEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        entity_description,
-                        ucs.device_info,
-                    )
-                    for entity_description in EMMA_BATTERY_NUMBER_DESCRIPTIONS
-                )
-            else:
-                _LOGGER.debug(
-                    "No battery detected on EMMA %s. Skipping EMMA battery number entities",
-                    ucs.device.serial_number,
-                )
-
-            if ucs.device.supports_capacity_control:
-                _LOGGER.debug(
-                    "Adding capacity control number entities on EMMA %s",
-                    ucs.device.serial_number,
-                )
-                slave_entities.extend(
-                    HuaweiSolarNumberEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        entity_description,
-                        ucs.device_info,
-                    )
-                    for entity_description in EMMA_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS
-                )
-            else:
-                _LOGGER.debug(
-                    "Capacity control not supported on EMMA %s. Skipping capacity control number entities",
-                    ucs.device.serial_number,
-                )
-
-        if isinstance(ucs.device, SChargerDevice):
-            slave_entities.extend(
+                device_info = ucs.device_info
+            entities_to_add.append(
                 HuaweiSolarNumberEntity(
                     ucs.configuration_update_coordinator,
                     ucs.device,
                     entity_description,
-                    ucs.device_info,
+                    device_info,
                 )
-                for entity_description in CHARGER_NUMBER_DESCRIPTIONS
             )
-
-        if isinstance(ucs.device, SmartAcGunDevice):
-            slave_entities.extend(
-                HuaweiSolarNumberEntity(
-                    ucs.configuration_update_coordinator,
-                    ucs.device,
-                    entity_description,
-                    ucs.device_info,
-                )
-                for entity_description in SMART_AC_GUN_NUMBER_DESCRIPTIONS
-            )
-
-        if isinstance(ucs.device, SmartLoadDevice):
-            slave_entities.extend(
-                HuaweiSolarNumberEntity(
-                    ucs.configuration_update_coordinator,
-                    ucs.device,
-                    entity_description,
-                    ucs.device_info,
-                )
-                for entity_description in SMARTLOAD_NUMBER_DESCRIPTIONS
-            )
-
-        if isinstance(ucs, HuaweiSolarInverterData):
-            slave_entities.extend(
-                HuaweiSolarNumberEntity(
-                    ucs.configuration_update_coordinator,
-                    ucs.device,
-                    entity_description,
-                    ucs.device_info,
-                )
-                for entity_description in INVERTER_NUMBER_DESCRIPTIONS
-            )
-
-            if ucs.device.supports_active_power_fail_safe:
-                slave_entities.append(
-                    HuaweiSolarNumberEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        ACTIVE_POWER_FAIL_SAFE_THRESHOLD_NUMBER_DESCRIPTION,
-                        ucs.device_info,
-                    )
-                )
-
-            if ucs.connected_energy_storage:
-                slave_entities.extend(
-                    HuaweiSolarNumberEntity(
-                        ucs.configuration_update_coordinator,
-                        ucs.device,
-                        entity_description,
-                        ucs.connected_energy_storage,
-                    )
-                    for entity_description in ENERGY_STORAGE_NUMBER_DESCRIPTIONS
-                )
-
-                if ucs.device.supports_charge_from_grid_power:
-                    slave_entities.append(
-                        HuaweiSolarNumberEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            STORAGE_POWER_OF_CHARGE_FROM_GRID_NUMBER_DESCRIPTION,
-                            ucs.device_info,
-                        )
-                    )
-
-                if ucs.device.supports_dongle_charge_power_limit:
-                    slave_entities.append(
-                        HuaweiSolarNumberEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER_NUMBER_DESCRIPTION,
-                            ucs.connected_energy_storage,
-                        )
-                    )
-
-                if ucs.device.supports_discharge_power_adjustment:
-                    slave_entities.append(
-                        HuaweiSolarNumberEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE_NUMBER_DESCRIPTION,
-                            ucs.connected_energy_storage,
-                        )
-                    )
-                    slave_entities.append(
-                        HuaweiSolarNumberEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            STORAGE_ADJUSTMENT_DEADBAND_NUMBER_DESCRIPTION,
-                            ucs.connected_energy_storage,
-                        )
-                    )
-
-                if ucs.device.supports_capacity_control:
-                    _LOGGER.debug(
-                        "Adding capacity control number entities on device %s",
-                        ucs.device.serial_number,
-                    )
-                    capacity_descriptions = CAPACITY_CONTROL_NUMBER_DESCRIPTIONS
-                else:
-                    _LOGGER.debug(
-                        "Capacity control not supported on slave %s. Skipping capacity control number entities",
-                        ucs.device.serial_number,
-                    )
-                    capacity_descriptions = NON_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS
-
-                has_luna2000 = rv.StorageProductModel.HUAWEI_LUNA2000 in (
-                    ucs.device.battery_1_type,
-                    ucs.device.battery_2_type,
-                )
-                for entity_description in capacity_descriptions:
-                    adjusted_description = (
-                        replace(entity_description, native_min_value=12)
-                        if (
-                            entity_description.key
-                            == rn.STORAGE_DISCHARGING_CUTOFF_CAPACITY
-                            and not has_luna2000
-                        )
-                        else entity_description
-                    )
-                    slave_entities.append(
-                        HuaweiSolarNumberEntity(
-                            ucs.configuration_update_coordinator,
-                            ucs.device,
-                            adjusted_description,
-                            ucs.connected_energy_storage,
-                        )
-                    )
-
-            else:
-                _LOGGER.debug(
-                    "No battery detected on slave %s. Skipping energy storage number entities",
-                    ucs.device.client.unit_id,
-                )
-
-        entities_to_add.extend(
-            entity
-            for entity in slave_entities
-            if not is_held_by_energy_manager(ucs.device, entity.entity_description.key)
-        )
 
     async_add_entities(entities_to_add)
 
@@ -723,49 +657,9 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
 
 def get_number_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
     """Get registers needed for number entities."""
-    descriptions: list[HuaweiSolarNumberEntityDescription] = []
-    if isinstance(device, EMMADevice):
-        if device.supports_power_limited_grid_connection:
-            descriptions.extend(EMMA_POWER_LIMITED_GRID_CONNECTION_NUMBER_DESCRIPTIONS)
-        if device.has_battery:
-            descriptions.extend(EMMA_BATTERY_NUMBER_DESCRIPTIONS)
-        if device.supports_capacity_control:
-            descriptions.extend(EMMA_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS)
-    elif isinstance(device, SChargerDevice):
-        descriptions.extend(CHARGER_NUMBER_DESCRIPTIONS)
-    elif isinstance(device, SmartAcGunDevice):
-        descriptions.extend(SMART_AC_GUN_NUMBER_DESCRIPTIONS)
-    elif isinstance(device, SmartLoadDevice):
-        descriptions.extend(SMARTLOAD_NUMBER_DESCRIPTIONS)
-    elif isinstance(device, SUN2000Device):
-        descriptions.extend(INVERTER_NUMBER_DESCRIPTIONS)
-        if device.supports_active_power_fail_safe:
-            descriptions.append(ACTIVE_POWER_FAIL_SAFE_THRESHOLD_NUMBER_DESCRIPTION)
-        if device.battery_type != rv.StorageProductModel.NONE:
-            descriptions.extend(ENERGY_STORAGE_NUMBER_DESCRIPTIONS)
-            if device.supports_charge_from_grid_power:
-                descriptions.append(
-                    STORAGE_POWER_OF_CHARGE_FROM_GRID_NUMBER_DESCRIPTION
-                )
-            if device.supports_dongle_charge_power_limit:
-                descriptions.append(
-                    DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER_NUMBER_DESCRIPTION
-                )
-            if device.supports_discharge_power_adjustment:
-                descriptions.append(
-                    STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE_NUMBER_DESCRIPTION
-                )
-                descriptions.append(STORAGE_ADJUSTMENT_DEADBAND_NUMBER_DESCRIPTION)
-            if device.supports_capacity_control:
-                descriptions.extend(CAPACITY_CONTROL_NUMBER_DESCRIPTIONS)
-            else:
-                descriptions.extend(NON_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS)
-
-    return set(
-        chain.from_iterable(
-            desc.context["register_names"]
-            for desc in descriptions
-            if desc.entity_registry_enabled_default
-            and not is_held_by_energy_manager(device, desc.key)
-        )
-    )
+    return {
+        reg
+        for desc, _ in _get_number_entity_specs(device)
+        if desc.entity_registry_enabled_default
+        for reg in desc.context["register_names"]
+    }
