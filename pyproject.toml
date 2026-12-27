@@ -1,0 +1,56 @@
+[project]
+name = "huawei-solar-ha"
+version = "0.0.0"
+description = "Home Assistant custom integration for Huawei Solar devices"
+requires-python = ">=3.14.2"
+dependencies = [
+    "huawei-solar==3.3.0b1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest-homeassistant[bluetooth]>=2026.11.0",
+    "ruff>=0.15.0",
+    "syrupy>=4.8.0",
+    "ty>=0.0.1a0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "RUF",
+]
+ignore = [
+    "E501", # line length handled by formatter
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components.huawei_solar"]
+combine-as-imports = true
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.rules]
+# Home Assistant entities narrow entity_description/device attributes and override
+# base class attributes with read-only properties (e.g. native_min_value/native_max_value).
+incompatible-mutable-override = "ignore"
+incompatible-property-override = "ignore"
