@@ -372,7 +372,7 @@
                 "name": "Putere activă faza C"
             },
             "active_grid_frequency": {
-                "name": "[%key:component::sensor::entity_component::frequency::name%]"
+                "name": "Frequency"
             },
             "active_grid_power_factor": {
                 "name": "Factor de putere rețea"
@@ -1090,7 +1090,7 @@
                 "name": "Putere activă"
             },
             "power_meter_reactive_power": {
-                "name": "[%key:component::sensor::entity_component::reactive_power::name%]"
+                "name": "Putere reactivă"
             },
             "pv_01_current": {
                 "name": "Curent FV 1"
@@ -1282,10 +1282,10 @@
                 "name": "Ora opririi"
             },
             "single_phase_meter_current": {
-                "name": "[%key:component::sensor::entity_component::current::name%]"
+                "name": "Current"
             },
             "single_phase_meter_voltage": {
-                "name": "[%key:component::sensor::entity_component::voltage::name%]"
+                "name": "Voltage"
             },
             "smartguard_backup_load_phase_a_voltage": {
                 "name": "Tensiune sarcină de rezervă faza A"
@@ -1537,7 +1537,7 @@
                 "name": "Alimentare din rețea astăzi"
             },
             "temperature": {
-                "name": "[%key:component::sensor::entity_component::temperature::name%]"
+                "name": "Temperature"
             },
             "total_active_energy_built_in_energy": {
                 "name": "Energie activă totală"

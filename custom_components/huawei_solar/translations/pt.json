@@ -372,7 +372,7 @@
                 "name": "Potência ativa da rede fase C"
             },
             "active_grid_frequency": {
-                "name": "[%key:component::sensor::entity_component::frequency::name%]"
+                "name": "Frequency"
             },
             "active_grid_power_factor": {
                 "name": "Fator de potência da rede"
@@ -1090,7 +1090,7 @@
                 "name": "Potência ativa"
             },
             "power_meter_reactive_power": {
-                "name": "[%key:component::sensor::entity_component::reactive_power::name%]"
+                "name": "Potência reativa"
             },
             "pv_01_current": {
                 "name": "Corrente FV 1"
@@ -1282,10 +1282,10 @@
                 "name": "Horário de desligamento"
             },
             "single_phase_meter_current": {
-                "name": "[%key:component::sensor::entity_component::current::name%]"
+                "name": "Current"
             },
             "single_phase_meter_voltage": {
-                "name": "[%key:component::sensor::entity_component::voltage::name%]"
+                "name": "Voltage"
             },
             "smartguard_backup_load_phase_a_voltage": {
                 "name": "Tensão da carga de reserva fase A"
@@ -1537,7 +1537,7 @@
                 "name": "Fornecimento da rede hoje"
             },
             "temperature": {
-                "name": "[%key:component::sensor::entity_component::temperature::name%]"
+                "name": "Temperature"
             },
             "total_active_energy_built_in_energy": {
                 "name": "Energia ativa total"

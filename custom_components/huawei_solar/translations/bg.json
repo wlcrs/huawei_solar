@@ -372,7 +372,7 @@
                 "name": "Активна мощност фаза C"
             },
             "active_grid_frequency": {
-                "name": "[%key:component::sensor::entity_component::frequency::name%]"
+                "name": "Frequency"
             },
             "active_grid_power_factor": {
                 "name": "Фактор на мощността"
@@ -1090,7 +1090,7 @@
                 "name": "Активна мощност"
             },
             "power_meter_reactive_power": {
-                "name": "[%key:component::sensor::entity_component::reactive_power::name%]"
+                "name": "Reactive power"
             },
             "pv_01_current": {
                 "name": "Ток PV 1"
@@ -1249,7 +1249,7 @@
                 "name": "Номинална мощност"
             },
             "reactive_power": {
-                "name": "[%key:component::sensor::entity_component::reactive_power::name%]"
+                "name": "Reactive power"
             },
             "running_status": {
                 "name": "Статус на работа",
@@ -1282,10 +1282,10 @@
                 "name": "Време на изключване"
             },
             "single_phase_meter_current": {
-                "name": "[%key:component::sensor::entity_component::current::name%]"
+                "name": "Current"
             },
             "single_phase_meter_voltage": {
-                "name": "[%key:component::sensor::entity_component::voltage::name%]"
+                "name": "Voltage"
             },
             "smartguard_backup_load_phase_a_voltage": {
                 "name": "Напрежение на резервния товар фаза A"
@@ -1537,7 +1537,7 @@
                 "name": "Енергия получена от мрежата днес"
             },
             "temperature": {
-                "name": "[%key:component::sensor::entity_component::temperature::name%]"
+                "name": "Temperature"
             },
             "total_active_energy_built_in_energy": {
                 "name": "Обща активна енергия"

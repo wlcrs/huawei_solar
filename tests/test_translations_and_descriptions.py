@@ -92,11 +92,18 @@ def test_all_entity_descriptions_have_valid_translations_and_metadata(
             )
 
 
-def test_en_translations_have_no_unresolved_key_references() -> None:
-    """Verify translations/en.json has no raw [%key:...] references (#1322)."""
-    en_text = EN_TRANSLATIONS_PATH.read_text(encoding="utf-8")
-    unresolved = re.findall(r"\[%key:[^\]]+%\]", en_text)
-    assert unresolved == []
+def test_translations_have_no_unresolved_key_references() -> None:
+    """Verify strings.json and all translations/*.json have no raw [%key:...] references (#1322)."""
+    files_to_check = [
+        STRINGS_PATH,
+        *sorted((INTEGRATION_DIR / "translations").glob("*.json")),
+    ]
+    unresolved_by_file: dict[str, list[str]] = {}
+    for path in files_to_check:
+        matches = re.findall(r"\[%key:[^\]]+%\]", path.read_text(encoding="utf-8"))
+        if matches:
+            unresolved_by_file[path.name] = matches
+    assert unresolved_by_file == {}
 
 
 def test_all_translation_files_are_valid_json() -> None:

@@ -372,7 +372,7 @@
                 "name": "Fas C aktiv effekt"
             },
             "active_grid_frequency": {
-                "name": "[%key:component::sensor::entity_component::frequency::name%]"
+                "name": "Frequency"
             },
             "active_grid_power_factor": {
                 "name": "Effektfaktor nät"
@@ -1090,7 +1090,7 @@
                 "name": "Aktiv effekt"
             },
             "power_meter_reactive_power": {
-                "name": "[%key:component::sensor::entity_component::reactive_power::name%]"
+                "name": "Reaktiv effekt"
             },
             "pv_01_current": {
                 "name": "PV 1 ström"
@@ -1282,10 +1282,10 @@
                 "name": "Avstängningstid"
             },
             "single_phase_meter_current": {
-                "name": "[%key:component::sensor::entity_component::current::name%]"
+                "name": "Current"
             },
             "single_phase_meter_voltage": {
-                "name": "[%key:component::sensor::entity_component::voltage::name%]"
+                "name": "Voltage"
             },
             "smartguard_backup_load_phase_a_voltage": {
                 "name": "Reservlast fas A spänning"
@@ -1537,7 +1537,7 @@
                 "name": "Energi från nätet idag"
             },
             "temperature": {
-                "name": "[%key:component::sensor::entity_component::temperature::name%]"
+                "name": "Temperature"
             },
             "total_active_energy_built_in_energy": {
                 "name": "Total aktiv energi"
