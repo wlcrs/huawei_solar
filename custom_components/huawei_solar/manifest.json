@@ -4,6 +4,10 @@
     "after_dependencies": [
         "usb"
     ],
+    "codeowners": [
+        "@wlcrs"
+    ],
+    "config_flow": true,
     "dhcp": [
         {
             "hostname": "sdongle*"
@@ -18,19 +22,15 @@
             "hostname": "sun2000*"
         }
     ],
-    "config_flow": true,
     "documentation": "https://github.com/wlcrs/huawei_solar/wiki",
-    "issue_tracker": "https://github.com/wlcrs/huawei_solar/issues",
-    "requirements": [
-        "huawei-solar==3.3.0b2"
-    ],
-    "codeowners": [
-        "@wlcrs"
-    ],
     "iot_class": "local_polling",
-    "version": "2.4b1",
+    "issue_tracker": "https://github.com/wlcrs/huawei_solar/issues",
     "loggers": [
         "huawei_solar",
         "tmodbus"
-    ]
+    ],
+    "requirements": [
+        "huawei-solar==3.3.0b2"
+    ],
+    "version": "2.4.0b1"
 }
