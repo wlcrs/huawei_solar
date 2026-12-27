@@ -609,3 +609,55 @@ async def test_update_coordinator_decode_error_on_only_register_raises_update_fa
         assert coordinator.decode_error_registers == {}
     finally:
         unsub()
+
+
+async def test_update_coordinator_decode_error_fast_path_skips_bisect(
+    hass: HomeAssistant,
+) -> None:
+    """When DecodeError carries register_name, isolate it directly without bisecting."""
+    err_msg = "Failed to decode value of register 37006: 12 is not a valid StorageWorkingModesB"
+    values: dict[rn.RegisterName, Result[Any]] = {
+        rn.STORAGE_CHARGE_DISCHARGE_POWER: Result(2500, "W"),
+        rn.STORAGE_STATE_OF_CAPACITY: Result(65.0, "%"),
+        rn.STORAGE_UNIT_1_WORKING_MODE_B: Result("Maximise self consumption", None),
+        rn.STORAGE_CURRENT_DAY_CHARGE_CAPACITY: Result(8.5, "kWh"),
+        rn.STORAGE_CURRENT_DAY_DISCHARGE_CAPACITY: Result(4.2, "kWh"),
+    }
+
+    async def _batch_update(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if rn.STORAGE_UNIT_1_WORKING_MODE_B in names:
+            raise DecodeError(
+                err_msg,
+                register_name=rn.STORAGE_UNIT_1_WORKING_MODE_B,
+                register_address=37006,
+            )
+        return {name: values[name] for name in names}
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_batch_update)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="battery_coord"
+    )
+    unsubs = [
+        coordinator.async_add_listener(lambda: None, {"register_names": [reg]})
+        for reg in values
+    ]
+    try:
+        data = await coordinator._async_update_data()
+        assert set(data.keys()) == set(values) - {rn.STORAGE_UNIT_1_WORKING_MODE_B}
+        assert coordinator.decode_error_registers == {
+            rn.STORAGE_UNIT_1_WORKING_MODE_B: err_msg
+        }
+        # Only 2 calls: initial 5-register batch + 1 healthy 4-register batch (zero bisection)
+        assert as_mock(device.batch_update).await_count == 2
+        second_call_names = as_mock(device.batch_update).call_args_list[1].args[0]
+        assert rn.STORAGE_UNIT_1_WORKING_MODE_B not in second_call_names
+        assert len(second_call_names) == 4
+    finally:
+        for unsub in unsubs:
+            unsub()

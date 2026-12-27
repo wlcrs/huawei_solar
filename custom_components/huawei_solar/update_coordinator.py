@@ -216,47 +216,65 @@ class HuaweiSolarUpdateCoordinator(
         first_error: ReadException | None = None
 
         for segment in segments:
-            was_meter_online = getattr(self.device, "power_meter_online", True)
-            try:
-                data.update(await self.device.batch_update(segment))
-            except ReadException as err:
-                is_decode_error = isinstance(err, DecodeError)
-                meter_just_went_offline = was_meter_online and not getattr(
-                    self.device, "power_meter_online", True
-                )
-                if (
-                    not is_decode_error
-                    and (
-                        err.modbus_exception_code not in BISECTABLE_EXCEPTION_CODES
-                        or meter_just_went_offline
+            remaining = list(segment)
+            while remaining:
+                was_meter_online = getattr(self.device, "power_meter_online", True)
+                try:
+                    data.update(await self.device.batch_update(remaining))
+                    break
+                except ReadException as err:
+                    is_decode_error = isinstance(err, DecodeError)
+                    meter_just_went_offline = was_meter_online and not getattr(
+                        self.device, "power_meter_online", True
                     )
-                ) or total_requested == 1:
-                    raise
-
-                if first_error is None:
-                    first_error = err
-
-                if len(segment) == 1:
-                    if isinstance(err, DecodeError):
-                        newly_decode_errors[segment[0]] = err
-                    else:
-                        newly_rejected[segment[0]] = err
                     if (
-                        len(newly_rejected) + len(newly_decode_errors)
-                        > MAX_QUARANTINED_PER_UPDATE
-                    ):
-                        raise first_error from err
-                else:
-                    data.update(
-                        await self._async_bisect_segment(
-                            segment,
-                            newly_rejected,
-                            newly_decode_errors,
-                            newly_split_after,
-                            first_error,
-                            record_gap_split=not is_decode_error,
+                        not is_decode_error
+                        and (
+                            err.modbus_exception_code not in BISECTABLE_EXCEPTION_CODES
+                            or meter_just_went_offline
                         )
-                    )
+                    ) or total_requested == 1:
+                        raise
+
+                    if first_error is None:
+                        first_error = err
+
+                    if (
+                        isinstance(err, DecodeError)
+                        and err.register_name is not None
+                        and err.register_name in remaining
+                    ):
+                        newly_decode_errors[err.register_name] = err
+                        if (
+                            len(newly_rejected) + len(newly_decode_errors)
+                            > MAX_QUARANTINED_PER_UPDATE
+                        ):
+                            raise first_error from err
+                        remaining = [r for r in remaining if r != err.register_name]
+                        continue
+
+                    if len(remaining) == 1:
+                        if isinstance(err, DecodeError):
+                            newly_decode_errors[remaining[0]] = err
+                        else:
+                            newly_rejected[remaining[0]] = err
+                        if (
+                            len(newly_rejected) + len(newly_decode_errors)
+                            > MAX_QUARANTINED_PER_UPDATE
+                        ):
+                            raise first_error from err
+                    else:
+                        data.update(
+                            await self._async_bisect_segment(
+                                remaining,
+                                newly_rejected,
+                                newly_decode_errors,
+                                newly_split_after,
+                                first_error,
+                                record_gap_split=not is_decode_error,
+                            )
+                        )
+                    break
 
         # Probe previously isolated DecodeError registers individually so they recover
         # automatically as soon as the device reports a valid value again.
