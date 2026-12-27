@@ -73,8 +73,8 @@ This integration supports inverters running firmware versions released in 2023 a
 
 ## Installation
 
-1. Install this integration with HACS, or copy the contents of this
-repository into the `custom_components/huawei_solar` directory
+1. Install this integration with HACS, or copy the `custom_components/huawei_solar` directory from this
+repository into your Home Assistant `custom_components/huawei_solar` directory
    [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wlcrs&repository=huawei_solar&category=integration)
 
 3. Restart HA
