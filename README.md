@@ -1,7 +1,7 @@
 # Huawei Solar Integration
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
-[![GitHub release](https://img.shields.io/github/release/wlcrs/huawei_solar.svg)](https://GitHub.com/wlcrs/huawei_solar/releases/)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wlcrs&repository=huawei_solar&category=integration)
+[![GitHub release](https://img.shields.io/github/v/release/wlcrs/huawei_solar)](https://github.com/wlcrs/huawei_solar/releases/)
 [![Documentation](https://img.shields.io/badge/Documentation-2D963D?logo=read-the-docs&logoColor=white)](https://github.com/wlcrs/huawei_solar/wiki)
 ![](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=integration%20usage&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.huawei_solar.total)
 
@@ -73,16 +73,16 @@ This integration supports inverters running firmware versions released in 2023 a
 
 ## Installation
 
-1. Install this integration with HACS, or copy the `custom_components/huawei_solar` directory from this
-repository into your Home Assistant `custom_components/huawei_solar` directory
-   [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wlcrs&repository=huawei_solar&category=integration)
+1. Install this integration from the [Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wlcrs&repository=huawei_solar&category=integration):
 
-3. Restart HA
-4. Start the configuration flow:
+   [![Open integration on My Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wlcrs&repository=huawei_solar&category=integration)
+
+2. Restart HA
+3. Start the configuration flow:
    - [![Start Config Flow](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=huawei_solar)
    - Or: Go to `Configuration` -> `Integrations` and click the `+ Add Integration`. Select `Huawei Solar` from the list
 
-5. Choose whether you want to connect via serial or network connection
+4. Choose whether you want to connect via serial or network connection
 
 
 ![](images/select-connection-type.png)
