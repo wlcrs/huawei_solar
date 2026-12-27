@@ -79,6 +79,7 @@ def _collect_coordinator_diagnostics(
         )
 
     rejected_registers: dict[str, list[dict[str, Any]]] = {}
+    decode_error_registers: dict[str, list[dict[str, Any]]] = {}
     batch_splits: dict[str, list[dict[str, Any]]] = {}
     failed_coordinators: list[str] = []
 
@@ -105,6 +106,21 @@ def _collect_coordinator_diagnostics(
                         ),
                     )
                 ]
+            if coordinator.decode_error_registers:
+                decode_error_registers[label] = [
+                    {
+                        "register": str(reg),
+                        "address": _register_address(reg),
+                        "error": err_msg,
+                    }
+                    for reg, err_msg in sorted(
+                        coordinator.decode_error_registers.items(),
+                        key=lambda item: (
+                            _register_address(item[0]) or -1,
+                            str(item[0]),
+                        ),
+                    )
+                ]
             if coordinator.split_after:
                 batch_splits[label] = [
                     {
@@ -117,6 +133,8 @@ def _collect_coordinator_diagnostics(
     info: dict[str, Any] = {}
     if rejected_registers:
         info["rejected_registers"] = rejected_registers
+    if decode_error_registers:
+        info["decode_error_registers"] = decode_error_registers
     if batch_splits:
         info["batch_splits"] = batch_splits
     if failed_coordinators:

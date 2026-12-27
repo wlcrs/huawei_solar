@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 
 from homeassistant.core import HomeAssistant
 from huawei_solar import (
+    DecodeError,
     ReadException,
     Result,
     register_names as rn,
@@ -145,10 +146,12 @@ async def test_diagnostics_includes_rejected_registers_splits_and_failures(
     device = make_sun2000_device(
         unit_id=1,
         serial_number="SECRET_INV_SN_456",
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
         registers={
             rn.DEVICE_STATUS: Result("On-grid", None),
             rn.ACTIVE_POWER: Result(3000, "W"),
             rn.INPUT_POWER: Result(3100, "W"),
+            rn.STORAGE_STATE_OF_CAPACITY: Result(80.0, "%"),
         },
     )
     entry = make_config_entry(
@@ -159,15 +162,27 @@ async def test_diagnostics_includes_rejected_registers_splits_and_failures(
 
     inv_data = entry.runtime_data[0]
     config_coord = inv_data.configuration_update_coordinator
+    battery_coord = inv_data.energy_storage_update_coordinator
     assert config_coord is not None
+    assert battery_coord is not None
 
-    # Simulate a rejected register (0x03) on config coordinator and a gap split on main coordinator
+    # Simulate a rejected register (0x03) on config coordinator, a DecodeError on battery
+    # coordinator (#1530), and a gap split on main coordinator.
     async def _config_batch(
         names: list[rn.RegisterName],
     ) -> dict[rn.RegisterName, Result[Any]]:
         if rn.ACTIVE_POWER_LIMITATION_MODE in names:
             raise ReadException("rejected", modbus_exception_code=0x03)
         return {name: Result(1, None) for name in names}
+
+    async def _battery_batch(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if rn.STORAGE_UNIT_1_WORKING_MODE_B in names:
+            raise DecodeError(
+                "Failed to decode value of register 37006: 12 is not a valid StorageWorkingModesB"
+            )
+        return {name: Result(50, "%") for name in names}
 
     async def _main_batch(
         names: list[rn.RegisterName],
@@ -182,9 +197,15 @@ async def test_diagnostics_includes_rejected_registers_splits_and_failures(
     unsub_cfg_bad = config_coord.async_add_listener(
         lambda: None, {"register_names": [rn.ACTIVE_POWER_LIMITATION_MODE]}
     )
+    unsub_bat_bad = battery_coord.async_add_listener(
+        lambda: None, {"register_names": [rn.STORAGE_UNIT_1_WORKING_MODE_B]}
+    )
     try:
         device.batch_update = AsyncMock(side_effect=_config_batch)  # type: ignore[method-assign]
         await config_coord._async_update_data()
+
+        device.batch_update = AsyncMock(side_effect=_battery_batch)  # type: ignore[method-assign]
+        await battery_coord._async_update_data()
 
         device.batch_update = AsyncMock(side_effect=_main_batch)  # type: ignore[method-assign]
         await inv_data.update_coordinator._async_update_data()
@@ -198,6 +219,7 @@ async def test_diagnostics_includes_rejected_registers_splits_and_failures(
     finally:
         unsub_cfg_good()
         unsub_cfg_bad()
+        unsub_bat_bad()
 
     dev_diag = diagnostics["device_1"]
     assert dev_diag["rejected_registers"] == {
@@ -206,6 +228,15 @@ async def test_diagnostics_includes_rejected_registers_splits_and_failures(
                 "register": rn.ACTIVE_POWER_LIMITATION_MODE,
                 "address": 47419,
                 "exception_code": "0x03",
+            }
+        ]
+    }
+    assert dev_diag["decode_error_registers"] == {
+        "battery": [
+            {
+                "register": rn.STORAGE_UNIT_1_WORKING_MODE_B,
+                "address": 37006,
+                "error": "Failed to decode value of register 37006: 12 is not a valid StorageWorkingModesB",
             }
         ]
     }

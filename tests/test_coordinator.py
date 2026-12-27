@@ -468,3 +468,144 @@ async def test_update_coordinator_mid_bisect_timeout_does_not_commit_quarantine(
         assert coordinator.split_after == []
     finally:
         unsub()
+
+
+async def test_update_coordinator_isolates_decode_error_and_recovers_automatically(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """An unknown enum value (DecodeError, #1530) isolates only that register and auto-recovers."""
+    decode_error_msg: str | None = (
+        "Failed to decode value of register 37006: 12 is not a valid StorageWorkingModesB"
+    )
+    values: dict[rn.RegisterName, Result[Any]] = {
+        rn.STORAGE_CHARGE_DISCHARGE_POWER: Result(2500, "W"),
+        rn.STORAGE_STATE_OF_CAPACITY: Result(65.0, "%"),
+        rn.STORAGE_UNIT_1_WORKING_MODE_B: Result("Maximise self consumption", None),
+        rn.STORAGE_CURRENT_DAY_CHARGE_CAPACITY: Result(8.5, "kWh"),
+    }
+
+    async def _batch_update(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if decode_error_msg is not None and rn.STORAGE_UNIT_1_WORKING_MODE_B in names:
+            raise DecodeError(decode_error_msg)
+        return {name: values[name] for name in names}
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_batch_update)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="battery_coord"
+    )
+    unsubs = [
+        coordinator.async_add_listener(lambda: None, {"register_names": [reg]})
+        for reg in values
+    ]
+    try:
+        # Poll 1: bisect isolates STORAGE_WORKING_MODE_B and logs once; healthy sensors stay alive
+        caplog.set_level(logging.INFO)
+        data = await coordinator._async_update_data()
+        assert set(data.keys()) == set(values) - {rn.STORAGE_UNIT_1_WORKING_MODE_B}
+        assert coordinator.decode_error_registers == {
+            rn.STORAGE_UNIT_1_WORKING_MODE_B: decode_error_msg
+        }
+        assert (
+            "failed to decode register(s) storage_unit_1_working_mode_b" in caplog.text
+        )
+
+        # Poll 2 (same error): healthy batch (1 call) + isolated single probe (1 call), no log spam
+        as_mock(device.batch_update).reset_mock()
+        caplog.clear()
+        data2 = await coordinator._async_update_data()
+        assert set(data2.keys()) == set(values) - {rn.STORAGE_UNIT_1_WORKING_MODE_B}
+        assert as_mock(device.batch_update).await_count == 2
+        assert caplog.text == ""
+
+        # Poll 3 (different unknown value): updates stored error and logs the new value once
+        decode_error_msg = "Failed to decode value of register 37006: 13 is not a valid StorageWorkingModesB"
+        caplog.clear()
+        await coordinator._async_update_data()
+        assert coordinator.decode_error_registers == {
+            rn.STORAGE_UNIT_1_WORKING_MODE_B: decode_error_msg
+        }
+        assert "13 is not a valid StorageWorkingModesB" in caplog.text
+
+        # Poll 4 (device returns valid mode again): recovers automatically and returns all values
+        decode_error_msg = None
+        caplog.clear()
+        data4 = await coordinator._async_update_data()
+        assert set(data4.keys()) == set(values)
+        assert coordinator.decode_error_registers == {}
+        assert "decoded cleanly again" in caplog.text
+
+        # Poll 5: all registers are back in a single combined batch call
+        as_mock(device.batch_update).reset_mock()
+        data5 = await coordinator._async_update_data()
+        assert set(data5.keys()) == set(values)
+        assert as_mock(device.batch_update).await_count == 1
+    finally:
+        for unsub in unsubs:
+            unsub()
+
+
+async def test_update_coordinator_transient_decode_error_does_not_record_gap_split(
+    hass: HomeAssistant,
+) -> None:
+    """A DecodeError that clears mid-bisect must not create a bogus register gap split."""
+    first_call = True
+
+    async def _batch_update(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        nonlocal first_call
+        if first_call:
+            first_call = False
+            raise DecodeError("transient unknown value")
+        return {name: Result(1, None) for name in names}
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_batch_update)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub = coordinator.async_add_listener(
+        lambda: None,
+        {"register_names": [rn.INPUT_POWER, rn.ACTIVE_POWER]},
+    )
+    try:
+        data = await coordinator._async_update_data()
+        assert set(data.keys()) == {rn.INPUT_POWER, rn.ACTIVE_POWER}
+        assert coordinator.decode_error_registers == {}
+        assert coordinator.split_after == []
+    finally:
+        unsub()
+
+
+async def test_update_coordinator_decode_error_on_only_register_raises_update_failed(
+    hass: HomeAssistant,
+) -> None:
+    """If the only subscribed register raises DecodeError, surface UpdateFailed."""
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(  # type: ignore[method-assign]
+        side_effect=DecodeError("bad value")
+    )
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub = coordinator.async_add_listener(
+        lambda: None, {"register_names": [rn.STORAGE_UNIT_1_WORKING_MODE_B]}
+    )
+    try:
+        with pytest.raises(UpdateFailed, match="bad value"):
+            await coordinator._async_update_data()
+        assert coordinator.decode_error_registers == {}
+    finally:
+        unsub()
