@@ -827,6 +827,87 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._discovered_primary_unit_id, self._discovered_sub_unit_ids = result
         return self.async_show_progress_done(next_step_id=finish_step)
 
+    async def _async_run_connect_step(
+        self,
+        *,
+        step_id: str,
+        coro_factory: Callable[[], Coroutine[Any, Any, dict[str, Any]]],
+        is_serial: bool,
+        placeholders: dict[str, str],
+        fallback_unit_id: int | None = None,
+        treat_huawei_error_as_no_device: bool = False,
+        on_success: Callable[[dict[str, Any]], ConfigFlowResult],
+    ) -> ConfigFlowResult:
+        """Run a background connection/validation task with shared progress & error routing."""
+        if is_serial:
+            assert self._serial_port is not None
+            target_desc = self._serial_port
+        else:
+            assert self._host is not None
+            assert self._port is not None
+            target_desc = f"{self._host}:{self._port}"
+
+        if self._discovery_task is None:
+            self._discovery_task = self.hass.async_create_background_task(
+                coro_factory(),
+                f"huawei_solar_{step_id}",
+                eager_start=False,
+            )
+
+        if not self._discovery_task.done():
+            return self.async_show_progress(
+                step_id=step_id,
+                progress_action=step_id,
+                progress_task=self._discovery_task,
+                description_placeholders=placeholders,
+            )
+
+        suffix = "_serial" if is_serial else ""
+        task, self._discovery_task = self._discovery_task, None
+        try:
+            info = task.result()
+        except ConnectionInterruptedException:
+            _LOGGER.warning("%s: connection interrupted on %s", step_id, target_desc)
+            return self.async_show_progress_done(
+                next_step_id=f"connection_interrupted{suffix}"
+            )
+        except ConnectionException, ModbusConnectionError, TimeoutError:
+            _LOGGER.warning("%s: could not connect to %s", step_id, target_desc)
+            return self.async_show_progress_done(next_step_id=f"cannot_connect{suffix}")
+        except DeviceException as err:
+            self._failed_slave_id = (
+                err.unit_id if err.unit_id is not None else fallback_unit_id
+            )
+            _LOGGER.warning("%s: slave error on %s", step_id, target_desc)
+            return self.async_show_progress_done(
+                next_step_id=f"no_device_found{suffix}"
+            )
+        except HuaweiSolarException, ReadException:
+            if treat_huawei_error_as_no_device:
+                self._failed_slave_id = fallback_unit_id
+                _LOGGER.exception("%s: error connecting to %s", step_id, target_desc)
+                return self.async_show_progress_done(
+                    next_step_id=f"no_device_found{suffix}"
+                )
+            _LOGGER.exception("%s: error connecting to %s", step_id, target_desc)
+            return self.async_show_progress_done(next_step_id=f"cannot_connect{suffix}")
+        except Exception:  # allowed in config flow
+            _LOGGER.exception("Unexpected exception during %s", step_id)
+            return self.async_show_progress_done(next_step_id=f"cannot_connect{suffix}")
+
+        return on_success(info)
+
+    def _finish_network_connect(self, info: dict[str, Any]) -> ConfigFlowResult:
+        """Advance to network_login or confirm_setup after network validation."""
+        self._inverter_info = info
+        if self._elevated_permissions and info["has_write_permission"] is False:
+            self.context["title_placeholders"] = {"name": info["model_name"]}
+            return self.async_show_progress_done(next_step_id="network_login")
+
+        self._username = None
+        self._password = None
+        return self.async_show_progress_done(next_step_id="confirm_setup")
+
     async def _async_error_retry_step(
         self,
         step_id: str,
@@ -892,60 +973,24 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Show a progress screen while connecting to the discovered serial devices."""
         assert self._serial_port is not None
         assert self._discovered_primary_unit_id is not None
+        serial_port = self._serial_port
+        primary_unit_id = self._discovered_primary_unit_id
+        unit_ids = [primary_unit_id, *self._discovered_sub_unit_ids]
 
-        if self._discovery_task is None:
-            unit_ids = [
-                self._discovered_primary_unit_id,
-                *self._discovered_sub_unit_ids,
-            ]
-            self._discovery_task = self.hass.async_create_background_task(
-                validate_serial_setup(
-                    self._serial_port, unit_ids, self._baudrate or DEFAULT_BAUDRATE
-                ),
-                "huawei_solar_serial_finish_setup",
-                eager_start=False,
-            )
+        def _on_success(info: dict[str, Any]) -> ConfigFlowResult:
+            self._slave_ids = unit_ids
+            self._inverter_info = info
+            return self.async_show_progress_done(next_step_id="confirm_setup")
 
-        if not self._discovery_task.done():
-            return self.async_show_progress(
-                step_id="serial_finish_setup",
-                progress_action="serial_finish_setup",
-                progress_task=self._discovery_task,
-                description_placeholders={"serial_port": self._serial_port},
-            )
-
-        task, self._discovery_task = self._discovery_task, None
-        try:
-            info = task.result()
-        except ConnectionInterruptedException:
-            _LOGGER.warning("Connection interrupted on %s", self._serial_port)
-            return self.async_show_progress_done(
-                next_step_id="connection_interrupted_serial"
-            )
-        except ConnectionException, ModbusConnectionError, TimeoutError:
-            _LOGGER.warning(
-                "Could not connect to discovered serial device on %s", self._serial_port
-            )
-            return self.async_show_progress_done(next_step_id="cannot_connect_serial")
-        except DeviceException as err:
-            self._failed_slave_id = err.unit_id
-            _LOGGER.exception(
-                "Error while connecting to discovered serial device on %s",
-                self._serial_port,
-            )
-            return self.async_show_progress_done(next_step_id="no_device_found_serial")
-        except Exception:
-            _LOGGER.exception(
-                "Unexpected exception while connecting to discovered serial devices"
-            )
-            return self.async_show_progress_done(next_step_id="cannot_connect_serial")
-
-        self._slave_ids = [
-            self._discovered_primary_unit_id,
-            *self._discovered_sub_unit_ids,
-        ]
-        self._inverter_info = info
-        return self.async_show_progress_done(next_step_id="confirm_setup")
+        return await self._async_run_connect_step(
+            step_id="serial_finish_setup",
+            coro_factory=lambda: validate_serial_setup(
+                serial_port, unit_ids, self._baudrate or DEFAULT_BAUDRATE
+            ),
+            is_serial=True,
+            placeholders={"serial_port": serial_port},
+            on_success=_on_success,
+        )
 
     async def async_step_cannot_connect_serial(
         self, user_input: dict[str, Any] | None = None
@@ -1030,71 +1075,24 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         assert self._host is not None
         assert self._port is not None
         assert self._slave_ids is not None
+        host, port, slave_ids = self._host, self._port, self._slave_ids
 
-        if self._discovery_task is None:
-            self._discovery_task = self.hass.async_create_background_task(
-                validate_network_setup(
-                    host=self._host,
-                    port=self._port,
-                    unit_ids=self._slave_ids,
-                    elevated_permissions=self._elevated_permissions,
-                ),
-                "huawei_solar_manual_connect",
-                eager_start=False,
-            )
-
-        if not self._discovery_task.done():
-            return self.async_show_progress(
-                step_id="manual_connect",
-                progress_action="manual_connect",
-                progress_task=self._discovery_task,
-                description_placeholders={
-                    "host": self._host,
-                    "port": str(self._port),
-                    "slave_ids": ", ".join(str(s) for s in self._slave_ids),
-                },
-            )
-
-        task, self._discovery_task = self._discovery_task, None
-        try:
-            info = task.result()
-        except ConnectionException, ModbusConnectionError, TimeoutError:
-            _LOGGER.warning("Could not connect to %s:%s", self._host, self._port)
-            return self.async_show_progress_done(next_step_id="cannot_connect")
-        except DeviceException as err:
-            _LOGGER.warning(
-                "Could not connect to one of the slave devices on %s:%s",
-                self._host,
-                self._port,
-            )
-            self._failed_slave_id = err.unit_id
-            return self.async_show_progress_done(next_step_id="no_device_found")
-        except ConnectionInterruptedException:
-            _LOGGER.warning(
-                "Connection to %s:%s was interrupted during setup, "
-                "probably due to another device connecting at the same time. "
-                "The inverter only supports one Modbus connection at a time",
-                self._host,
-                self._port,
-            )
-            return self.async_show_progress_done(next_step_id="connection_interrupted")
-        except HuaweiSolarException, ReadException:
-            _LOGGER.exception("Error while connecting to %s:%s", self._host, self._port)
-            return self.async_show_progress_done(next_step_id="cannot_connect")
-        except Exception:  # allowed in config flow
-            _LOGGER.exception(
-                "Unexpected exception while connecting to %s:%s", self._host, self._port
-            )
-            return self.async_show_progress_done(next_step_id="cannot_connect")
-
-        self._inverter_info = info
-        if self._elevated_permissions and info["has_write_permission"] is False:
-            self.context["title_placeholders"] = {"name": info["model_name"]}
-            return self.async_show_progress_done(next_step_id="network_login")
-
-        self._username = None
-        self._password = None
-        return self.async_show_progress_done(next_step_id="confirm_setup")
+        return await self._async_run_connect_step(
+            step_id="manual_connect",
+            coro_factory=lambda: validate_network_setup(
+                host=host,
+                port=port,
+                unit_ids=slave_ids,
+                elevated_permissions=self._elevated_permissions,
+            ),
+            is_serial=False,
+            placeholders={
+                "host": host,
+                "port": str(port),
+                "slave_ids": ", ".join(str(s) for s in slave_ids),
+            },
+            on_success=self._finish_network_connect,
+        )
 
     async def async_step_auto_discovery(
         self, user_input: dict[str, Any] | None = None
@@ -1140,80 +1138,28 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         assert self._host is not None
         assert self._port is not None
         assert self._discovered_primary_unit_id is not None
+        host, port = self._host, self._port
+        primary_unit_id = self._discovered_primary_unit_id
 
-        if self._discovery_task is None:
-            self._discovery_task = self.hass.async_create_background_task(
-                _connect_to_discovered_devices(
-                    host=self._host,
-                    port=self._port,
-                    primary_unit_id=self._discovered_primary_unit_id,
-                    sub_unit_ids=self._discovered_sub_unit_ids,
-                    elevated_permissions=self._elevated_permissions,
-                ),
-                "huawei_solar_finish_network_setup",
-                eager_start=False,
-            )
+        def _on_success(info: dict[str, Any]) -> ConfigFlowResult:
+            self._slave_ids = info.pop("slave_ids")
+            return self._finish_network_connect(info)
 
-        if not self._discovery_task.done():
-            return self.async_show_progress(
-                step_id="finish_network_setup",
-                progress_action="finish_network_setup",
-                progress_task=self._discovery_task,
-                description_placeholders={
-                    "host": self._host,
-                    "port": str(self._port),
-                },
-            )
-
-        task, self._discovery_task = self._discovery_task, None
-        try:
-            info = task.result()
-        except ConnectionException, ModbusConnectionError, TimeoutError:
-            _LOGGER.warning(
-                "Could not connect to discovered device at %s:%s unit_id %s",
-                self._host,
-                self._port,
-                self._discovered_primary_unit_id,
-            )
-            return self.async_show_progress_done(next_step_id="cannot_connect")
-        except ConnectionInterruptedException:
-            _LOGGER.warning(
-                "Connection to %s:%s was interrupted during setup, "
-                "probably due to another device connecting at the same time. "
-                "The inverter only supports one Modbus connection at a time",
-                self._host,
-                self._port,
-            )
-            return self.async_show_progress_done(next_step_id="connection_interrupted")
-        except (HuaweiSolarException, DeviceException) as err:
-            self._failed_slave_id = (
-                err.unit_id
-                if isinstance(err, DeviceException) and err.unit_id is not None
-                else self._discovered_primary_unit_id
-            )
-            _LOGGER.exception(
-                "Error while connecting to discovered device at %s:%s unit_id %s",
-                self._host,
-                self._port,
-                self._discovered_primary_unit_id,
-            )
-            return self.async_show_progress_done(next_step_id="no_device_found")
-        except Exception:  # allowed in config flow
-            _LOGGER.exception(
-                "Unexpected exception while connecting to discovered devices"
-            )
-            return self.async_show_progress_done(next_step_id="cannot_connect")
-
-        self._slave_ids = info.pop("slave_ids")
-        self._inverter_info = info
-
-        if self._elevated_permissions and info["has_write_permission"] is False:
-            self.context["title_placeholders"] = {"name": info["model_name"]}
-            return self.async_show_progress_done(next_step_id="network_login")
-
-        self._username = None
-        self._password = None
-        return self.async_show_progress_done(next_step_id="confirm_setup")
+        return await self._async_run_connect_step(
+            step_id="finish_network_setup",
+            coro_factory=lambda: _connect_to_discovered_devices(
+                host=host,
+                port=port,
+                primary_unit_id=primary_unit_id,
+                sub_unit_ids=self._discovered_sub_unit_ids,
+                elevated_permissions=self._elevated_permissions,
+            ),
+            is_serial=False,
+            placeholders={"host": host, "port": str(port)},
+            fallback_unit_id=primary_unit_id,
+            treat_huawei_error_as_no_device=True,
+            on_success=_on_success,
+        )
 
     async def async_step_confirm_setup(
         self, user_input: dict[str, Any] | None = None
