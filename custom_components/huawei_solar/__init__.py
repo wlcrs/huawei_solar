@@ -2,7 +2,6 @@
 
 import logging
 from datetime import datetime
-from typing import cast
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import (
@@ -15,7 +14,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo, Undefined
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 from tmodbus.exceptions import (
@@ -447,7 +446,8 @@ async def async_remove_config_entry_device(
 
     active_identifiers: set[tuple[str, str]] = set()
     for dd in config_entry.runtime_data:
-        active_identifiers.update(dd.device_info.get("identifiers", ()))
+        if dd.device_info.identifiers is not Undefined:
+            active_identifiers.update(dd.device_info.identifiers)
         if isinstance(dd, HuaweiSolarInverterData):
             for device_info in (
                 dd.power_meter,
@@ -455,11 +455,12 @@ async def async_remove_config_entry_device(
                 dd.battery_1,
                 dd.battery_2,
             ):
-                if device_info is not None:
-                    active_identifiers.update(device_info.get("identifiers", ()))
+                if device_info is not None and device_info.identifiers is not Undefined:
+                    active_identifiers.update(device_info.identifiers)
             if dd.optimizer_update_coordinator and dd.optimizer_device_infos:
                 for opt_device_info in dd.optimizer_device_infos.values():
-                    active_identifiers.update(opt_device_info.get("identifiers", ()))
+                    if opt_device_info.identifiers is not Undefined:
+                        active_identifiers.update(opt_device_info.identifiers)
 
     return active_identifiers.isdisjoint(device_entry.identifiers)
 
@@ -509,17 +510,17 @@ async def _async_create_common_device_setup(
     """Register device, check write permission, and create main & config coordinators."""
     device_registry = dr.async_get(hass)
 
-    if "parent_device_id" in device_info:
+    if isinstance(device_info, ChildDeviceInfo):
         ha_device: dr.DeviceEntry | dr.ChildDeviceEntry = (
             device_registry.async_get_or_create_child_from_info(
                 config_entry_id=entry.entry_id,
-                device_info=cast(ChildDeviceInfo, device_info),
+                device_info=device_info,
             )
         )
     else:
         ha_device = device_registry.async_get_or_create_from_info(
             config_entry_id=entry.entry_id,
-            device_info=cast(DeviceInfo, device_info),
+            device_info=device_info,
         )
 
     has_write_permission = False
@@ -626,7 +627,7 @@ async def _setup_inverter_device_data(
             },
             translation_key="connected_energy_storage",
             model="Batteries",
-            manufacturer=inverter_device_info.get("manufacturer"),
+            manufacturer=inverter_device_info.manufacturer,
             via_device_id=ha_device.id,
         )
 

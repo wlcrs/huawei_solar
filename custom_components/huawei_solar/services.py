@@ -23,6 +23,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.device_registry import Undefined
 from homeassistant.util.json import JsonObjectType
 from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
 
@@ -176,8 +177,8 @@ def _get_device_data(
 
     device_datas: list[HuaweiSolarDeviceData] = entry.runtime_data
     for dd in device_datas:
-        assert "identifiers" in dd.device_info
-        for identifier in dd.device_info["identifiers"]:
+        assert dd.device_info.identifiers is not Undefined
+        for identifier in dd.device_info.identifiers:
             for device_identifier in device_entry.identifiers:
                 if identifier == device_identifier:
                     return dd
@@ -256,8 +257,8 @@ def _get_battery_device_data(call: ServiceCall) -> HuaweiSolarInverterData:
             continue
         if not dd.connected_energy_storage:
             continue
-        assert "identifiers" in dd.connected_energy_storage
-        if not dd.connected_energy_storage["identifiers"].isdisjoint(
+        assert dd.connected_energy_storage.identifiers is not Undefined
+        if not dd.connected_energy_storage.identifiers.isdisjoint(
             device_entry.identifiers
         ):
             if isinstance(dd.device.primary_device, EMMADevice) and (
@@ -283,8 +284,8 @@ def _get_battery_device_data(call: ServiceCall) -> HuaweiSolarInverterData:
 
     # If the device ID belongs to a known non-battery device (inverter or EMMA), give a specific error
     for dd in device_datas:
-        assert "identifiers" in dd.device_info
-        for identifier in dd.device_info["identifiers"]:
+        assert dd.device_info.identifiers is not Undefined
+        for identifier in dd.device_info.identifiers:
             for device_identifier in device_entry.identifiers:
                 if identifier == device_identifier:
                     raise ServiceValidationError(
