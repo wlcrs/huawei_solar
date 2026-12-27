@@ -19,6 +19,7 @@ from pytest_homeassistant.common import snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.huawei_solar.const import DOMAIN
+from custom_components.huawei_solar.select import get_select_registers
 
 from .conftest import (
     as_mock,
@@ -231,3 +232,12 @@ async def test_select_lg_resu_and_emma_gun_smartload_options(
         "maximise_self_consumption",
         "time_of_use_lg",
     ]
+
+
+def test_get_select_registers_gates_emma_battery_registers() -> None:
+    """Test get_select_registers omits EMMA battery registers when has_battery is False."""
+    emma_no_bat = make_emma_device(has_battery=False, supports_capacity_control=False)
+    assert rn.EMMA_ESS_CONTROL_MODE not in get_select_registers(emma_no_bat)
+
+    emma_with_bat = make_emma_device(has_battery=True, supports_capacity_control=False)
+    assert rn.EMMA_ESS_CONTROL_MODE in get_select_registers(emma_with_bat)

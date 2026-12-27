@@ -727,7 +727,8 @@ def get_number_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
     if isinstance(device, EMMADevice):
         if device.supports_power_limited_grid_connection:
             descriptions.extend(EMMA_POWER_LIMITED_GRID_CONNECTION_NUMBER_DESCRIPTIONS)
-        descriptions.extend(EMMA_BATTERY_NUMBER_DESCRIPTIONS)
+        if device.has_battery:
+            descriptions.extend(EMMA_BATTERY_NUMBER_DESCRIPTIONS)
         if device.supports_capacity_control:
             descriptions.extend(EMMA_CAPACITY_CONTROL_NUMBER_DESCRIPTIONS)
     elif isinstance(device, SChargerDevice):
@@ -742,6 +743,10 @@ def get_number_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
             descriptions.append(ACTIVE_POWER_FAIL_SAFE_THRESHOLD_NUMBER_DESCRIPTION)
         if device.battery_type != rv.StorageProductModel.NONE:
             descriptions.extend(ENERGY_STORAGE_NUMBER_DESCRIPTIONS)
+            if device.supports_charge_from_grid_power:
+                descriptions.append(
+                    STORAGE_POWER_OF_CHARGE_FROM_GRID_NUMBER_DESCRIPTION
+                )
             if device.supports_dongle_charge_power_limit:
                 descriptions.append(
                     DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER_NUMBER_DESCRIPTION

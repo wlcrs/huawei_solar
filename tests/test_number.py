@@ -27,6 +27,7 @@ from pytest_homeassistant.common import snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.huawei_solar.const import DOMAIN
+from custom_components.huawei_solar.number import get_number_registers
 
 from .conftest import (
     as_mock,
@@ -280,3 +281,93 @@ async def test_number_emma_charger_gun_and_smartload_dynamic_max(
     resume_state = hass.states.get(resume_id)
     assert resume_state is not None
     assert resume_state.attributes[ATTR_MIN] == 20.0
+
+
+async def test_emma_without_battery_skips_battery_config_registers_on_setup(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test a battery-less EMMA does not poll battery config registers during initial setup."""
+    emma = make_emma_device(
+        unit_id=0,
+        has_battery=False,
+        battery_type=rv.StorageProductModel.NONE,
+        supports_capacity_control=False,
+    )
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0],
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, emma)
+
+    polled_registers = {
+        reg
+        for call_args in as_mock(emma.batch_update).await_args_list
+        for reg in call_args.args[0]
+    }
+    assert (
+        rn.EMMA_TOU_MAXIMUM_POWER_FOR_CHARGING_BATTERIES_FROM_GRID
+        not in polled_registers
+    )
+    assert rn.EMMA_ESS_CONTROL_MODE not in polled_registers
+    assert (
+        entity_registry.async_get_entity_id(
+            NUMBER_DOMAIN,
+            DOMAIN,
+            f"{emma.serial_number}_{rn.EMMA_TOU_MAXIMUM_POWER_FOR_CHARGING_BATTERIES_FROM_GRID}",
+        )
+        is None
+    )
+
+    # SUN2000 with supports_charge_from_grid_power includes its register in initial number registers
+    inverter = make_sun2000_device(
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+        supports_charge_from_grid_power=True,
+    )
+    assert rn.STORAGE_POWER_OF_CHARGE_FROM_GRID in get_number_registers(inverter)
+    assert rn.STORAGE_MAXIMUM_POWER_OF_CHARGE_FROM_GRID in get_number_registers(
+        inverter
+    )
+
+
+async def test_emma_has_battery_false_with_inverter_battery_refreshes_after_setup(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test EMMA battery entities created via a child inverter battery still get populated."""
+    emma = make_emma_device(
+        unit_id=0,
+        has_battery=False,
+        battery_type=rv.StorageProductModel.NONE,
+        supports_capacity_control=False,
+        registers={
+            rn.EMMA_TOU_MAXIMUM_POWER_FOR_CHARGING_BATTERIES_FROM_GRID: Result(
+                3500.0, "W"
+            ),
+            rn.EMMA_ESS_CONTROL_MODE: Result(
+                rv.EmmaEssControlMode.MAXIMUM_SELF_CONSUMPTION, None
+            ),
+        },
+    )
+    inverter = make_sun2000_device(
+        unit_id=1,
+        primary_device=emma,
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+    )
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0, 1],
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, emma, sub_devices={1: inverter})
+
+    num_id = entity_registry.async_get_entity_id(
+        NUMBER_DOMAIN,
+        DOMAIN,
+        f"{emma.serial_number}_{rn.EMMA_TOU_MAXIMUM_POWER_FOR_CHARGING_BATTERIES_FROM_GRID}",
+    )
+    assert num_id is not None
+    state = hass.states.get(num_id)
+    assert state is not None
+    assert state.state == "3500.0"

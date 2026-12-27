@@ -412,7 +412,8 @@ def get_select_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
     extra_registers: set[RegisterName] = set()
 
     if isinstance(device, EMMADevice):
-        descriptions.extend(EMMA_BATTERY_SELECT_DESCRIPTIONS)
+        if device.has_battery:
+            descriptions.extend(EMMA_BATTERY_SELECT_DESCRIPTIONS)
         if device.supports_capacity_control:
             descriptions.extend(EMMA_CAPACITY_CONTROL_SELECT_DESCRIPTIONS)
     elif isinstance(device, SmartAcGunDevice):
