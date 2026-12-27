@@ -1,0 +1,302 @@
+# serializer version: 1
+# name: test_select_sun2000_luna2000_snapshot[select.batteries_capacity_control_mode-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'disable',
+        'active_capacity_control',
+        'apparent_power_limit',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar', 'HV2210000001/connected_energy_storage')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.batteries_capacity_control_mode',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Capacity Control Mode',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Capacity Control Mode',
+    'platform': 'huawei_solar',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'storage_capacity_control_mode',
+    'unique_id': 'HV2210000001_storage_capacity_control_mode',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.batteries_capacity_control_mode-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Batteries Capacity Control Mode',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'disable',
+        'active_capacity_control',
+        'apparent_power_limit',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.batteries_capacity_control_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'active_capacity_control',
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.batteries_excess_pv_energy_use_in_tou-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'fed_to_grid',
+        'charge',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar', 'HV2210000001/connected_energy_storage')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.batteries_excess_pv_energy_use_in_tou',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Excess PV energy use in TOU',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Excess PV energy use in TOU',
+    'platform': 'huawei_solar',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'storage_excess_pv_energy_use_in_tou',
+    'unique_id': 'HV2210000001_storage_excess_pv_energy_use_in_tou',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.batteries_excess_pv_energy_use_in_tou-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Batteries Excess PV energy use in TOU',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'fed_to_grid',
+        'charge',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.batteries_excess_pv_energy_use_in_tou',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'fed_to_grid',
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.batteries_working_mode-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'maximise_self_consumption',
+        'fully_fed_to_grid',
+        'time_of_use_luna2000',
+        'third_party_control',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar', 'HV2210000001/connected_energy_storage')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.batteries_working_mode',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Working Mode',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Working Mode',
+    'platform': 'huawei_solar',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'storage_working_mode_settings',
+    'unique_id': 'HV2210000001_storage_working_mode_settings',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.batteries_working_mode-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Batteries Working Mode',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'maximise_self_consumption',
+        'fully_fed_to_grid',
+        'time_of_use_luna2000',
+        'third_party_control',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.batteries_working_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'maximise_self_consumption',
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.inverter_active_power_limitation_mode-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'total_power',
+        'single_phase_power',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.inverter_active_power_limitation_mode',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Active power limitation mode',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Active power limitation mode',
+    'platform': 'huawei_solar',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'active_power_limitation_mode',
+    'unique_id': 'HV2210000001_active_power_limitation_mode',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.inverter_active_power_limitation_mode-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Active power limitation mode',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'total_power',
+        'single_phase_power',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.inverter_active_power_limitation_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'total_power',
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.inverter_voltage_in_independent_operation-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'bv_101v',
+        'bv_202v',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.inverter_voltage_in_independent_operation',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Voltage in independent operation',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Voltage in independent operation',
+    'platform': 'huawei_solar',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'backup_voltage_independent_operation',
+    'unique_id': 'HV2210000001_backup_voltage_independent_operation',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select_sun2000_luna2000_snapshot[select.inverter_voltage_in_independent_operation-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Voltage in independent operation',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'bv_101v',
+        'bv_202v',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.inverter_voltage_in_independent_operation',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'bv_202v',
+  })
+# ---
