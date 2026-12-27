@@ -11,6 +11,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
 from huawei_solar import (
     EMMADevice,
     HuaweiSolarDevice,
@@ -18,11 +19,7 @@ from huawei_solar import (
     SmartAcGunDevice,
     SmartLoadDevice,
     SUN2000Device,
-)
-from huawei_solar import (
     register_names as rn,
-)
-from huawei_solar import (
     register_values as rv,
 )
 from huawei_solar.register_definitions.number import NumberRegister
@@ -76,12 +73,10 @@ BACKUP_VOLTAGE_INDEPENDENT_OPERATION_SELECT_DESCRIPTION = (
 )
 """In FusionSolar: Settings > Feature parameters > Voltage in independent operation."""
 
-ACTIVE_POWER_LIMITATION_MODE_SELECT_DESCRIPTION = (
-    HuaweiSolarSelectEntityDescription(
-        key=rn.ACTIVE_POWER_LIMITATION_MODE,
-        entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=False,
-    )
+ACTIVE_POWER_LIMITATION_MODE_SELECT_DESCRIPTION = HuaweiSolarSelectEntityDescription(
+    key=rn.ACTIVE_POWER_LIMITATION_MODE,
+    entity_category=EntityCategory.CONFIG,
+    entity_registry_enabled_default=False,
 )
 """In FusionSolar: Settings > Power adjustment > Active power control > Grid-tied point control > Limitation mode."""
 
@@ -92,7 +87,8 @@ EMMA_BATTERY_SELECT_DESCRIPTIONS: tuple[HuaweiSolarSelectEntityDescription, ...]
         options=[
             mode.name.lower()
             for mode in rv.EmmaEssControlMode
-            if mode not in (
+            if mode
+            not in (
                 rv.EmmaEssControlMode.RESERVED_1,
                 rv.EmmaEssControlMode.RESERVED_3,
             )
@@ -425,9 +421,7 @@ def get_select_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
         descriptions.extend(SMARTLOAD_SELECT_DESCRIPTIONS)
     elif isinstance(device, SUN2000Device):
         if device.supports_backup_voltage:
-            descriptions.append(
-                BACKUP_VOLTAGE_INDEPENDENT_OPERATION_SELECT_DESCRIPTION
-            )
+            descriptions.append(BACKUP_VOLTAGE_INDEPENDENT_OPERATION_SELECT_DESCRIPTION)
         if device.supports_active_power_limitation_mode:
             descriptions.append(ACTIVE_POWER_LIMITATION_MODE_SELECT_DESCRIPTION)
         if device.battery_type != rv.StorageProductModel.NONE:

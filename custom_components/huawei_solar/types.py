@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
 )
+
 from huawei_solar import (
     ConnectionInterruptedException,
     EncodeError,
@@ -23,11 +24,7 @@ from huawei_solar import (
     RegisterName,
     SUN2000Device,
     TimeOfUsePeriodsException,
-)
-from huawei_solar import (
     register_names as rn,
-)
-from huawei_solar import (
     register_values as rv,
 )
 from huawei_solar.modbus_pdu import PermissionDeniedError

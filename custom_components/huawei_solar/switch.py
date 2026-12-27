@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
 from huawei_solar import (
     HuaweiSolarDevice,
     RegisterName,
@@ -23,11 +24,7 @@ from huawei_solar import (
     SmartGuardDevice,
     SmartLoadDevice,
     SUN2000Device,
-)
-from huawei_solar import (
     register_names as rn,
-)
-from huawei_solar import (
     register_values as rv,
 )
 
@@ -77,11 +74,9 @@ ENERGY_STORAGE_WITHOUT_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS: tuple[
     ),
 )
 
-ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION = (
-    HuaweiSolarSwitchEntityDescription(
-        key=rn.STORAGE_ESS_LOW_POWER,
-        entity_category=EntityCategory.CONFIG,
-    )
+ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION = HuaweiSolarSwitchEntityDescription(
+    key=rn.STORAGE_ESS_LOW_POWER,
+    entity_category=EntityCategory.CONFIG,
 )
 
 BACKUP_SWITCH_TO_OFF_GRID_SWITCH_DESCRIPTION = HuaweiSolarSwitchEntityDescription(
@@ -154,6 +149,7 @@ async def async_setup_entry(
             HuaweiSolarSwitchEntity
             | HuaweiSolarOnOffSwitchEntity
             | SmartGuardOffGridSwitchEntity
+            | SmartLoadSwitchEntity
         ] = []
 
         if isinstance(ucs, HuaweiSolarInverterData):
@@ -502,9 +498,7 @@ class SmartLoadSwitchEntity(HuaweiSolarCoordinatorEntity, SwitchEntity):
         device_info: DeviceInfo | ChildDeviceInfo,
     ) -> None:
         """SmartLoad switch entity constructor."""
-        super().__init__(
-            coordinator, {"register_names": [rn.SMARTLOAD_SWITCH_STATUS]}
-        )
+        super().__init__(coordinator, {"register_names": [rn.SMARTLOAD_SWITCH_STATUS]})
 
         self.device = device
         self.entity_description = description
@@ -706,9 +700,7 @@ def get_switch_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
                     ENERGY_STORAGE_WITHOUT_CAPACITY_CONTROL_SWITCH_DESCRIPTIONS
                 )
             if device.supports_ess_low_power:
-                descriptions.append(
-                    ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION
-                )
+                descriptions.append(ENERGY_STORAGE_ESS_LOW_POWER_SWITCH_DESCRIPTION)
     elif isinstance(device, SChargerDevice) and device.supports_random_delay:
         descriptions.extend(CHARGER_SWITCH_DESCRIPTIONS)
     elif isinstance(device, SmartAcGunDevice):

@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, override
+from typing import Any, ClassVar, override
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -28,6 +28,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
 from huawei_solar import (
     EMMADevice,
     HuaweiSolarDevice,
@@ -39,11 +40,7 @@ from huawei_solar import (
     SmartLoadDevice,
     SmartLoggerDevice,
     SUN2000Device,
-)
-from huawei_solar import (
     register_names as rn,
-)
-from huawei_solar import (
     register_values as rv,
 )
 from huawei_solar.files import OptimizerRunningStatus
@@ -1861,7 +1858,7 @@ EMMA_EXPORT_CONTROL_MODE_DESCRIPTION = HuaweiSolarSensorEntityDescription(
 
 def create_emma_entities(
     ucs: HuaweiSolarDeviceData, *, has_battery: bool = True
-) -> list["SensorEntity"]:
+) -> list[SensorEntity]:
     """Create EMMA sensor entities."""
     assert isinstance(ucs.device, EMMADevice)
 
@@ -2532,7 +2529,7 @@ def _smartguard_sensor_descriptions(
 
 def create_charger_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create Charger sensor entities."""
     assert isinstance(ucs.device, SChargerDevice)
 
@@ -2556,7 +2553,7 @@ def create_charger_entities(
 
 def create_smart_ac_gun_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create SmartAcGun sensor entities."""
     assert isinstance(ucs.device, SmartAcGunDevice)
 
@@ -2570,7 +2567,7 @@ def create_smart_ac_gun_entities(
 
 def create_smartguard_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create SmartGuard sensor entities."""
     assert isinstance(ucs.device, SmartGuardDevice)
 
@@ -2584,7 +2581,7 @@ def create_smartguard_entities(
 
 def create_smartload_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create SmartLoad sensor entities."""
     assert isinstance(ucs.device, SmartLoadDevice)
 
@@ -2598,7 +2595,7 @@ def create_smartload_entities(
 
 def create_sdongle_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create SDongle sensor entities."""
     assert isinstance(ucs.device, SDongleDevice)
 
@@ -2923,7 +2920,7 @@ def _meter_sensor_descriptions(
 
 def create_meter_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create power-meter sensor entities."""
     assert isinstance(ucs.device, MeterDevice)
 
@@ -2937,7 +2934,7 @@ def create_meter_entities(
 
 def create_smartlogger_entities(
     ucs: HuaweiSolarDeviceData,
-) -> list["HuaweiSolarSensorEntity"]:
+) -> list[HuaweiSolarSensorEntity]:
     """Create SmartLogger sensor entities."""
     assert isinstance(ucs.device, SmartLoggerDevice)
 
@@ -2977,16 +2974,12 @@ async def async_setup_entry(
     entities_to_add = []
     for ucs in device_datas:
         if isinstance(ucs, HuaweiSolarInverterData):
-            entities_to_add.extend(
-                create_sun2000_entities(ucs, has_emma=has_emma)
-            )
+            entities_to_add.extend(create_sun2000_entities(ucs, has_emma=has_emma))
         elif isinstance(ucs.device, EMMADevice):
             entities_to_add.extend(
                 create_emma_entities(
                     ucs,
-                    has_battery=(
-                        ucs.device.has_battery or has_inverter_battery
-                    ),
+                    has_battery=(ucs.device.has_battery or has_inverter_battery),
                 )
             )
         elif isinstance(ucs.device, SChargerDevice):
@@ -3059,8 +3052,12 @@ class HuaweiSolarAlarmSensorEntity(HuaweiSolarSensorEntity):
     These are spread over multiple registers that are received by the DataUpdateCoordinator.
     """
 
-    ALARM_REGISTERS: list[rn.RegisterName] = [rn.ALARM_1, rn.ALARM_2, rn.ALARM_3]
-    SMARTLOGGER_ALARM_REGISTERS: list[rn.RegisterName] = [
+    ALARM_REGISTERS: ClassVar[list[rn.RegisterName]] = [
+        rn.ALARM_1,
+        rn.ALARM_2,
+        rn.ALARM_3,
+    ]
+    SMARTLOGGER_ALARM_REGISTERS: ClassVar[list[rn.RegisterName]] = [
         rn.SMARTLOGGER_ALARM_1,
         rn.SMARTLOGGER_ALARM_2,
         rn.SMARTLOGGER_ALARM_3,
@@ -3223,9 +3220,7 @@ class HuaweiSolarPeriodsSensorEntity[PeriodT](
             self._attr_extra_state_attributes = {}
 
 
-class HuaweiSolarForcibleChargeEntity(
-    HuaweiSolarCoordinatorEntity, SensorEntity
-):
+class HuaweiSolarForcibleChargeEntity(HuaweiSolarCoordinatorEntity, SensorEntity):
     """Huawei Solar Sensor for the current forcible charge status."""
 
     REGISTER_NAMES = (
@@ -3617,10 +3612,7 @@ def get_configuration_sensor_registers(
                 registers.add(
                     rn.STORAGE_HUAWEI_LUNA2000_TIME_OF_USE_CHARGING_AND_DISCHARGING_PERIODS
                 )
-            elif (
-                not has_emma
-                and device.battery_type == rv.StorageProductModel.LG_RESU
-            ):
+            elif not has_emma and device.battery_type == rv.StorageProductModel.LG_RESU:
                 registers.add(rn.STORAGE_LG_RESU_TIME_OF_USE_PRICE_PERIODS)
             registers.update(HuaweiSolarForcibleChargeEntity.REGISTER_NAMES)
             if device.supports_capacity_control:

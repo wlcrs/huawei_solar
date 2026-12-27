@@ -4,12 +4,6 @@ import logging
 from datetime import datetime
 from typing import cast
 
-from tmodbus.exceptions import (
-    IllegalDataAddressError,
-    IllegalDataValueError,
-    IllegalFunctionError,
-)
-
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import (
     CONF_HOST,
@@ -20,11 +14,16 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
+from tmodbus.exceptions import (
+    IllegalDataAddressError,
+    IllegalDataValueError,
+    IllegalFunctionError,
+)
+
 from huawei_solar import (
     ConnectionException,
     ConnectionInterruptedException,
@@ -45,8 +44,6 @@ from huawei_solar import (
     create_rtu_client,
     create_sub_device_instance,
     create_tcp_client,
-)
-from huawei_solar import (
     register_values as rv,
 )
 from huawei_solar.device.base import HuaweiSolarDevice, HuaweiSolarDeviceWithLogin
@@ -265,7 +262,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                     sub_device = await create_sub_device_instance(
                         primary_device, extra_unit_id
                     )
-                except (ConnectionException, ConnectionInterruptedException):
+                except ConnectionException, ConnectionInterruptedException:
                     # The connection to the primary device is broken: retry the whole setup.
                     raise
                 except (HuaweiSolarException, TimeoutError) as err:
@@ -807,18 +804,27 @@ async def _setup_device_data(
     else:
         # A SmartLoad carries the name given to it in the FusionSolar app
         app_name = device.name if isinstance(device, SmartLoadDevice) else None
-        name_kwargs: dict[str, str] = (
-            {"name": app_name} if app_name else {"translation_key": translation_key}
-        )
-        device_info = DeviceInfo(
-            identifiers={(DOMAIN, device.serial_number)},
-            manufacturer="Huawei",
-            model=device.model_name,
-            serial_number=device.serial_number,
-            sw_version=getattr(device, "software_version", None),
-            via_device_id=via_device_id,
-            **name_kwargs,
-        )
+        sw_version = getattr(device, "software_version", None)
+        if app_name:
+            device_info = DeviceInfo(
+                identifiers={(DOMAIN, device.serial_number)},
+                manufacturer="Huawei",
+                model=device.model_name,
+                serial_number=device.serial_number,
+                sw_version=sw_version,
+                via_device_id=via_device_id,
+                name=app_name,
+            )
+        else:
+            device_info = DeviceInfo(
+                identifiers={(DOMAIN, device.serial_number)},
+                manufacturer="Huawei",
+                model=device.model_name,
+                serial_number=device.serial_number,
+                sw_version=sw_version,
+                via_device_id=via_device_id,
+                translation_key=translation_key,
+            )
 
     (
         ha_device,

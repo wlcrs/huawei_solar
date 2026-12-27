@@ -10,9 +10,8 @@ from collections.abc import Callable, Coroutine
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal, TypedDict, TypeVar
 
-import voluptuous as vol
-
 import homeassistant.helpers.config_validation as cv
+import probatio as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_DATE, ATTR_DEVICE_ID, UnitOfEnergy
 from homeassistant.core import (
@@ -25,6 +24,8 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util.json import JsonObjectType
+from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
+
 from huawei_solar import (
     ActiveAlarm,
     EMMADevice,
@@ -35,11 +36,7 @@ from huawei_solar import (
     ReadException,
     RegisterName,
     SUN2000Device,
-)
-from huawei_solar import (
     register_names as rn,
-)
-from huawei_solar import (
     register_values as rv,
 )
 from huawei_solar.modbus_client import FILE_BUSY_EXCEPTION_CODES, MAX_U32
@@ -50,7 +47,6 @@ from huawei_solar.register_definitions.periods import (
     LG_RESU_TimeOfUsePeriod,
     PeakSettingPeriod,
 )
-from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
 
 from .const import (
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -443,7 +439,15 @@ def _parse_days_effective(
     for day in days_text:
         days[int(day) % 7] = True
 
-    return tuple(days)  # type: ignore[return-value]
+    return (
+        days[0],
+        days[1],
+        days[2],
+        days[3],
+        days[4],
+        days[5],
+        days[6],
+    )
 
 
 def _parse_time(value: str) -> int:
@@ -1006,7 +1010,12 @@ def _parse_capacity_control_periods(text: str) -> list[PeakSettingPeriod]:
 async def set_capacity_control_periods(service_call: ServiceCall) -> None:
     """Set the Capacity Control Periods of the battery or EMMA."""
     is_emma = _is_emma_device(service_call)
-    dd = get_emma_device(service_call) if is_emma else get_battery_device_data(service_call)
+    dd = (
+        get_emma_device(service_call)
+        if is_emma
+        else get_battery_device_data(service_call)
+    )
+    assert isinstance(dd.device, EMMADevice | SUN2000Device)
 
     if not dd.device.supports_capacity_control:
         raise ServiceValidationError(

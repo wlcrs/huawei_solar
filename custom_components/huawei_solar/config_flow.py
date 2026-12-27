@@ -8,10 +8,8 @@ import logging
 from collections.abc import Callable, Coroutine
 from typing import Any, override
 
-import voluptuous as vol
-from tmodbus.exceptions import ModbusConnectionError
-
 import homeassistant.helpers.config_validation as cv
+import probatio as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import (
@@ -28,6 +26,8 @@ from homeassistant.helpers.selector import (
     SerialPortSelector,
 )
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+from tmodbus.exceptions import ModbusConnectionError
+
 from huawei_solar import (
     ConnectionException,
     ConnectionInterruptedException,
@@ -427,9 +427,10 @@ async def validate_network_setup_login(
     try:
         # these parameters have already been tested in validate_input, so this should work fine!
         await client.connect()
-        bridge = await create_device_instance(client)
+        device = await create_device_instance(client)
 
-        assert isinstance(bridge, HuaweiSolarDeviceWithLogin)
+        assert isinstance(device, HuaweiSolarDeviceWithLogin)
+        bridge = device
 
         await bridge.login(username, password)
 
@@ -498,9 +499,7 @@ async def _async_probe_dhcp_device(
                 continue
             if not device_infos or device_infos[0].device_id is None:
                 continue
-            unit_ids = [
-                di.device_id for di in device_infos if di.device_id is not None
-            ]
+            unit_ids = [di.device_id for di in device_infos if di.device_id is not None]
             return device_infos[0].esn, device_infos[0].model, unit_ids or None
     except OSError, ConnectionException, ModbusConnectionError, TimeoutError:
         pass
@@ -655,10 +654,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="cannot_connect")
 
         existing_entry = await self.async_set_unique_id(esn)
-        if existing_entry is not None and existing_entry.data.get(CONF_HOST) is not None:
-            self._abort_if_unique_id_configured(
-                updates={CONF_HOST: discovery_info.ip}
-            )
+        if (
+            existing_entry is not None
+            and existing_entry.data.get(CONF_HOST) is not None
+        ):
+            self._abort_if_unique_id_configured(updates={CONF_HOST: discovery_info.ip})
         self._abort_if_unique_id_configured()
 
         self.context["title_placeholders"] = {
@@ -703,7 +703,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         )
                     except ConnectionInterruptedException:
                         errors["base"] = "connection_interrupted"
-                    except (ConnectionException, ModbusConnectionError):
+                    except ConnectionException, ModbusConnectionError:
                         errors["base"] = "cannot_connect"
                     except DeviceException:
                         errors["base"] = "slave_cannot_connect"
@@ -756,9 +756,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self,
         *,
         step_id: str,
-        coro_factory: Callable[
-            [], Coroutine[Any, Any, tuple[int, list[int]] | None]
-        ],
+        coro_factory: Callable[[], Coroutine[Any, Any, tuple[int, list[int]] | None]],
         is_serial: bool,
         fallback_step_id: str | None = None,
     ) -> ConfigFlowResult:
@@ -802,7 +800,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_show_progress_done(
                 next_step_id=f"connection_interrupted{suffix}"
             )
-        except (ConnectionException, ModbusConnectionError, TimeoutError):
+        except ConnectionException, ModbusConnectionError, TimeoutError:
             _LOGGER.warning("%s: could not connect to %s", step_id, target_desc)
             return self.async_show_progress_done(next_step_id=f"cannot_connect{suffix}")
         except DeviceException as err:
@@ -859,10 +857,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Show a progress screen while auto-discovering over serial."""
         assert self._serial_port is not None
+        serial_port = self._serial_port
         return await self._async_run_discovery_step(
             step_id="serial_auto_discovery",
             coro_factory=lambda: _rtu_auto_slave_discovery(
-                serial_port=self._serial_port,  # type: ignore[arg-type]
+                serial_port=serial_port,
                 baudrate=self._baudrate or DEFAULT_BAUDRATE,
                 on_progress=self._on_discovery_progress,
             ),
@@ -875,10 +874,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Show a progress screen while scan-discovering over serial."""
         assert self._serial_port is not None
+        serial_port = self._serial_port
         return await self._async_run_discovery_step(
             step_id="serial_scan_discovery",
             coro_factory=lambda: _rtu_scan_slave_discovery(
-                serial_port=self._serial_port,  # type: ignore[arg-type]
+                serial_port=serial_port,
                 baudrate=self._baudrate or DEFAULT_BAUDRATE,
                 on_progress=self._on_discovery_progress,
             ),
@@ -920,7 +920,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_show_progress_done(
                 next_step_id="connection_interrupted_serial"
             )
-        except (ConnectionException, ModbusConnectionError, TimeoutError):
+        except ConnectionException, ModbusConnectionError, TimeoutError:
             _LOGGER.warning(
                 "Could not connect to discovered serial device on %s", self._serial_port
             )
@@ -1055,7 +1055,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         task, self._discovery_task = self._discovery_task, None
         try:
             info = task.result()
-        except (ConnectionException, ModbusConnectionError, TimeoutError):
+        except ConnectionException, ModbusConnectionError, TimeoutError:
             _LOGGER.warning("Could not connect to %s:%s", self._host, self._port)
             return self.async_show_progress_done(next_step_id="cannot_connect")
         except DeviceException as err:
@@ -1075,7 +1075,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._port,
             )
             return self.async_show_progress_done(next_step_id="connection_interrupted")
-        except (HuaweiSolarException, ReadException):
+        except HuaweiSolarException, ReadException:
             _LOGGER.exception("Error while connecting to %s:%s", self._host, self._port)
             return self.async_show_progress_done(next_step_id="cannot_connect")
         except Exception:  # allowed in config flow
@@ -1099,11 +1099,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Show a progress screen while probing via Huawei get_device_infos messages."""
         assert self._host is not None
         assert self._port is not None
+        host = self._host
+        port = self._port
         return await self._async_run_discovery_step(
             step_id="auto_discovery",
             coro_factory=lambda: _tcp_auto_slave_discovery(
-                host=self._host,  # type: ignore[arg-type]
-                port=self._port,  # type: ignore[arg-type]
+                host=host,
+                port=port,
                 on_progress=self._on_discovery_progress,
             ),
             is_serial=False,
@@ -1116,11 +1118,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Show a progress screen while probing via detect_device_type."""
         assert self._host is not None
         assert self._port is not None
+        host = self._host
+        port = self._port
         return await self._async_run_discovery_step(
             step_id="scan_discovery",
             coro_factory=lambda: _tcp_scan_slave_discovery(
-                host=self._host,  # type: ignore[arg-type]
-                port=self._port,  # type: ignore[arg-type]
+                host=host,
+                port=port,
                 on_progress=self._on_discovery_progress,
             ),
             is_serial=False,
@@ -1160,7 +1164,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         task, self._discovery_task = self._discovery_task, None
         try:
             info = task.result()
-        except (ConnectionException, ModbusConnectionError, TimeoutError):
+        except ConnectionException, ModbusConnectionError, TimeoutError:
             _LOGGER.warning(
                 "Could not connect to discovered device at %s:%s unit_id %s",
                 self._host,
@@ -1281,7 +1285,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return await self._create_or_update_entry(self._inverter_info)
 
                 errors["base"] = "invalid_auth"
-            except (ConnectionException, ModbusConnectionError):
+            except ConnectionException, ModbusConnectionError:
                 errors["base"] = "cannot_connect"
             except DeviceException:
                 errors["base"] = "slave_cannot_connect"

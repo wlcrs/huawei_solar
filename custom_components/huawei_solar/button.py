@@ -8,6 +8,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
 from huawei_solar import SUN2000Device
 
 from .const import CONF_ENABLE_PARAMETER_CONFIGURATION

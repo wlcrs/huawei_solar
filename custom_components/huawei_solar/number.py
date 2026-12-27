@@ -22,6 +22,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
 from huawei_solar import (
     EMMADevice,
     HuaweiSolarDevice,
@@ -30,11 +31,7 @@ from huawei_solar import (
     SmartAcGunDevice,
     SmartLoadDevice,
     SUN2000Device,
-)
-from huawei_solar import (
     register_names as rn,
-)
-from huawei_solar import (
     register_values as rv,
 )
 
@@ -78,14 +75,16 @@ class HuaweiSolarNumberEntityDescription(
         return context
 
 
-ACTIVE_POWER_FAIL_SAFE_THRESHOLD_NUMBER_DESCRIPTION = HuaweiSolarNumberEntityDescription(
-    key=rn.ACTIVE_POWER_FAIL_SAFE_THRESHOLD,
-    native_min_value=0,
-    native_max_value=100,
-    native_step=0.1,
-    native_unit_of_measurement=PERCENTAGE,
-    entity_category=EntityCategory.CONFIG,
-    entity_registry_enabled_default=False,
+ACTIVE_POWER_FAIL_SAFE_THRESHOLD_NUMBER_DESCRIPTION = (
+    HuaweiSolarNumberEntityDescription(
+        key=rn.ACTIVE_POWER_FAIL_SAFE_THRESHOLD,
+        native_min_value=0,
+        native_max_value=100,
+        native_step=0.1,
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    )
 )
 """In FusionSolar: Settings > Power adjustment > Active power control > Active power threshold when communication fails."""
 
@@ -120,24 +119,28 @@ INVERTER_NUMBER_DESCRIPTIONS: tuple[HuaweiSolarNumberEntityDescription, ...] = (
 )
 
 
-DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER_NUMBER_DESCRIPTION = HuaweiSolarNumberEntityDescription(
-    key=rn.DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER,
-    native_min_value=0,
-    native_unit_of_measurement=UnitOfPower.WATT,
-    entity_category=EntityCategory.CONFIG,
-    entity_registry_enabled_default=False,
+DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER_NUMBER_DESCRIPTION = (
+    HuaweiSolarNumberEntityDescription(
+        key=rn.DONGLE_PLANT_MAXIMUM_CHARGE_FROM_GRID_POWER,
+        native_min_value=0,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    )
 )
 """In FusionSolar: Settings > Power adjustment > Battery control > Maximum charge power of grid."""
 
 
-STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE_NUMBER_DESCRIPTION = HuaweiSolarNumberEntityDescription(
-    key=rn.STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE,
-    native_min_value=0,
-    native_max_value=1000,
-    native_step=1,
-    native_unit_of_measurement=UnitOfPower.WATT,
-    entity_category=EntityCategory.CONFIG,
-    entity_registry_enabled_default=False,
+STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE_NUMBER_DESCRIPTION = (
+    HuaweiSolarNumberEntityDescription(
+        key=rn.STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE,
+        native_min_value=0,
+        native_max_value=1000,
+        native_step=1,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    )
 )
 """In FusionSolar: Settings > Power adjustment > Battery control > Maximum grid power during battery discharge."""
 
@@ -691,7 +694,9 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
         """Maximum value, possibly determined dynamically using maximum_key."""
         if self._maximum_value is not None:
             if self.entity_description.native_max_value is not None:
-                return min(self._maximum_value, self.entity_description.native_max_value)
+                return min(
+                    self._maximum_value, self.entity_description.native_max_value
+                )
             return self._maximum_value
 
         if self.entity_description.native_max_value is not None:
@@ -705,7 +710,9 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
         """Minimum value, possibly determined dynamically using minimum_key."""
         if self._minimum_value is not None:
             if self.entity_description.native_min_value is not None:
-                return max(self._minimum_value, self.entity_description.native_min_value)
+                return max(
+                    self._minimum_value, self.entity_description.native_min_value
+                )
             return self._minimum_value
 
         if self.entity_description.native_min_value is not None:
@@ -743,9 +750,7 @@ def get_number_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
                 descriptions.append(
                     STORAGE_MAXIMUM_GRID_POWER_DURING_DISCHARGE_NUMBER_DESCRIPTION
                 )
-                descriptions.append(
-                    STORAGE_ADJUSTMENT_DEADBAND_NUMBER_DESCRIPTION
-                )
+                descriptions.append(STORAGE_ADJUSTMENT_DEADBAND_NUMBER_DESCRIPTION)
             if device.supports_capacity_control:
                 descriptions.extend(CAPACITY_CONTROL_NUMBER_DESCRIPTIONS)
             else:
