@@ -367,7 +367,7 @@ async def test_user_network_manual_flow_success(hass: HomeAssistant) -> None:
             },
         )
         assert result["type"] is FlowResultType.SHOW_PROGRESS
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
 
     assert result["type"] is FlowResultType.FORM
@@ -416,7 +416,7 @@ async def test_user_network_elevated_login_flow(hass: HomeAssistant) -> None:
             },
         )
         assert result["type"] is FlowResultType.SHOW_PROGRESS
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
 
     assert result["type"] is FlowResultType.FORM
@@ -500,7 +500,7 @@ async def test_user_network_manual_connect_error_and_retry(
             },
         )
         assert result["type"] is FlowResultType.SHOW_PROGRESS
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
 
     assert result["type"] is FlowResultType.FORM
@@ -555,7 +555,7 @@ async def test_user_network_auto_discovery_and_scan_fallback(
         )
         # Advance through auto_discovery -> scan_discovery -> finish_network_setup -> confirm_setup
         for _ in range(3):
-            await hass.async_block_till_done()
+            await hass.async_block_till_done(wait_background_tasks=True)
             result = await hass.config_entries.flow.async_configure(result["flow_id"])
 
     assert result["type"] is FlowResultType.FORM
@@ -658,7 +658,7 @@ async def test_user_serial_auto_discovery_flow(hass: HomeAssistant) -> None:
             {CONF_PORT: "/dev/ttyUSB0", CONF_BAUDRATE: "9600", CONF_SLAVE_IDS: "AUTO"},
         )
         for _ in range(2):
-            await hass.async_block_till_done()
+            await hass.async_block_till_done(wait_background_tasks=True)
             result = await hass.config_entries.flow.async_configure(result["flow_id"])
 
     assert result["type"] is FlowResultType.FORM
@@ -813,7 +813,7 @@ async def test_reconfigure_flow_success_and_mismatch(hass: HomeAssistant) -> Non
             },
         )
         assert result["type"] is FlowResultType.SHOW_PROGRESS
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
 
     assert result["step_id"] == "confirm_setup"
@@ -849,7 +849,7 @@ async def test_reconfigure_flow_success_and_mismatch(hass: HomeAssistant) -> Non
             },
         )
         assert result["type"] is FlowResultType.SHOW_PROGRESS
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
@@ -884,3 +884,67 @@ async def test_reauth_flow_updates_credentials(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reauth_successful"
     assert entry.data[CONF_PASSWORD] == "new-password"
+
+
+async def test_progress_step_handles_immediately_completing_task(
+    hass: HomeAssistant,
+) -> None:
+    """Test progress steps don't forward previous user_input when tasks finish without yielding."""
+    # Case 1: immediately returning AsyncMock requiring login (would raise KeyError if eager)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_TYPE: "network"}
+    )
+    with patch(
+        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        new=AsyncMock(
+            return_value={
+                "model_name": "SUN2000-10KTL-M1",
+                "serial_number": "HV2210000001",
+                "has_write_permission": False,
+            }
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_HOST: "192.168.1.100",
+                CONF_PORT: 502,
+                CONF_SLAVE_IDS: "1",
+                CONF_ENABLE_PARAMETER_CONFIGURATION: True,
+            },
+        )
+        assert result["type"] is FlowResultType.SHOW_PROGRESS
+        await hass.async_block_till_done(wait_background_tasks=True)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"])
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "network_login"
+    hass.config_entries.flow.async_abort(result["flow_id"])
+
+    # Case 2: immediately raising AsyncMock (would skip error screen if eager)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_TYPE: "network"}
+    )
+    with patch(
+        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        new=AsyncMock(side_effect=ConnectionException("immediate failure")),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_HOST: "192.168.1.100",
+                CONF_PORT: 502,
+                CONF_SLAVE_IDS: "1",
+                CONF_ENABLE_PARAMETER_CONFIGURATION: False,
+            },
+        )
+        assert result["type"] is FlowResultType.SHOW_PROGRESS
+        await hass.async_block_till_done(wait_background_tasks=True)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"])
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "cannot_connect"

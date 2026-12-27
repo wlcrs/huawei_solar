@@ -773,6 +773,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._discovery_task = self.hass.async_create_background_task(
                 coro_factory(),
                 f"huawei_solar_{step_id}",
+                eager_start=False,
             )
 
         if not self._discovery_task.done():
@@ -902,6 +903,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._serial_port, unit_ids, self._baudrate or DEFAULT_BAUDRATE
                 ),
                 "huawei_solar_serial_finish_setup",
+                eager_start=False,
             )
 
         if not self._discovery_task.done():
@@ -1038,6 +1040,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     elevated_permissions=self._elevated_permissions,
                 ),
                 "huawei_solar_manual_connect",
+                eager_start=False,
             )
 
         if not self._discovery_task.done():
@@ -1148,6 +1151,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     elevated_permissions=self._elevated_permissions,
                 ),
                 "huawei_solar_finish_network_setup",
+                eager_start=False,
             )
 
         if not self._discovery_task.done():
