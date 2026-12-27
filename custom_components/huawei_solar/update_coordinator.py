@@ -75,6 +75,13 @@ class HuaweiSolarUpdateCoordinator(
         self.initial_registers = set(initial_registers or [])
         self._initial_refresh_done = False
 
+    def has_unfetched_registers(self) -> bool:
+        """Return whether active entity contexts require registers outside initial_registers."""
+        subscribed = set(
+            chain.from_iterable(ctx["register_names"] for ctx in self.async_contexts())
+        )
+        return not subscribed <= self.initial_registers
+
     @override
     async def _async_update_data(self) -> dict[RegisterName, Result[Any]]:
         contexts = list(self.async_contexts())

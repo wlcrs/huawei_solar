@@ -532,3 +532,40 @@ async def test_remove_config_entry_device(
     # Unloaded entry refuses device removal
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert await async_remove_config_entry_device(hass, entry, stale_device) is False
+
+
+async def test_setup_inverter_config_coordinator_polls_once_by_default(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test SUN2000 config coordinator only does one initial refresh unless extra entities are enabled."""
+    device = make_sun2000_device(
+        registers={
+            rn.ACTIVE_POWER_FIXED_VALUE_DERATING: Result(8000.0, "W"),
+            rn.P_MAX: Result(10000.0, "W"),
+            rn.MPPT_SCANNING_INTERVAL: Result(10, "min"),
+        }
+    )
+    entry = make_config_entry(enable_parameter_configuration=True)
+    await setup_integration(hass, entry, device)
+
+    # Expect exactly 2 batch_update calls: 1 for inverter sensors, 1 for default config registers
+    # (no duplicate coordinator creation and no redundant post-forward refresh).
+    assert as_mock(device.batch_update).await_count == 2
+
+    # When a user enables a disabled-by-default config entity, reload refreshes its register
+    mppt_entity_id = entity_registry.async_get_entity_id(
+        "number", DOMAIN, f"{device.serial_number}_{rn.MPPT_SCANNING_INTERVAL}"
+    )
+    assert mppt_entity_id is not None
+    entity_registry.async_update_entity(mppt_entity_id, disabled_by=None)
+
+    as_mock(device.batch_update).reset_mock()
+    with patch_setup_devices(device):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    # Now the post-forward refresh runs because MPPT_SCANNING_INTERVAL wasn't in initial_registers
+    assert as_mock(device.batch_update).await_count == 3
+    mppt_state = hass.states.get(mppt_entity_id)
+    assert mppt_state is not None
+    assert mppt_state.state == "10"

@@ -354,9 +354,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
 
     # The first refresh of a configuration coordinator only reads the registers of entities that
     # are enabled by default, so entities the user enabled stay unavailable until the next refresh
-    # (15 min). Refresh once more now that every entity has subscribed its registers.
+    # (15 min). Refresh once more only when subscribed entities need registers outside the
+    # initial refresh set.
     for device_data in entry.runtime_data:
-        if device_data.configuration_update_coordinator:
+        if (
+            device_data.configuration_update_coordinator
+            and device_data.configuration_update_coordinator.has_unfetched_registers()
+        ):
             await device_data.configuration_update_coordinator.async_request_refresh()
 
     return True
@@ -733,22 +737,6 @@ async def _setup_inverter_device_data(
                 "Cannot create optimizer sensor entities due to an unexpected error",
                 exc_info=exc,
             )
-
-    if entry.data.get(CONF_ENABLE_PARAMETER_CONFIGURATION, False):
-        configuration_update_coordinator = HuaweiSolarUpdateCoordinator(
-            hass,
-            _LOGGER,
-            config_entry=entry,
-            device=device,
-            name=f"{device.serial_number}_config_data_update_coordinator",
-            update_interval=CONFIGURATION_UPDATE_INTERVAL,
-            initial_registers=_get_configuration_registers(
-                device, has_write_permission=has_write_permission
-            ),
-        )
-        await configuration_update_coordinator.async_config_entry_first_refresh()
-    else:
-        configuration_update_coordinator = None
 
     return HuaweiSolarInverterData(
         device=device,
