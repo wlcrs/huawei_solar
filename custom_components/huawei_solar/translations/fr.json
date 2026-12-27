@@ -1698,10 +1698,10 @@
             "message": "Valeur non valide pour l'appareil Huawei Solar : {error}"
         },
         "invalid_periods_format": {
-            "message": "Format de périodes non valide : la validation a échoué pour '{periods}'."
+            "message": "Format de périodes non valide : la validation a échoué pour {periods}."
         },
         "invalid_time": {
-            "message": "Heure non valide '{time}' : doit être comprise entre 00:00 et 23:59."
+            "message": "Heure non valide {time} : doit être comprise entre 00:00 et 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "L'onduleur est encore en train de traiter la commande de démarrage ou d'arrêt précédente. Veuillez patienter avant de basculer à nouveau."

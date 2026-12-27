@@ -106,6 +106,20 @@ def test_translations_have_no_unresolved_key_references() -> None:
     assert unresolved_by_file == {}
 
 
+def test_translations_have_no_single_quoted_placeholders() -> None:
+    """Verify strings.json and translations/*.json do not wrap placeholders in single quotes."""
+    files_to_check = [
+        STRINGS_PATH,
+        *sorted((INTEGRATION_DIR / "translations").glob("*.json")),
+    ]
+    quoted_by_file: dict[str, list[str]] = {}
+    for path in files_to_check:
+        matches = re.findall(r"'\{[^}]+\}'", path.read_text(encoding="utf-8"))
+        if matches:
+            quoted_by_file[path.name] = matches
+    assert quoted_by_file == {}
+
+
 def test_all_translation_files_are_valid_json() -> None:
     """Verify every translation file parses as valid JSON."""
     translation_files = sorted((INTEGRATION_DIR / "translations").glob("*.json"))

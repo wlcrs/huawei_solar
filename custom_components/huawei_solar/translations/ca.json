@@ -1700,10 +1700,10 @@
             "message": "Valor no vàlid per al dispositiu Huawei Solar: {error}"
         },
         "invalid_periods_format": {
-            "message": "Format de períodes no vàlid: ha fallat la validació per a '{periods}'."
+            "message": "Format de períodes no vàlid: ha fallat la validació per a {periods}."
         },
         "invalid_time": {
-            "message": "Hora no vàlida '{time}': ha d'estar entre les 00:00 i les 23:59."
+            "message": "Hora no vàlida {time}: ha d'estar entre les 00:00 i les 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "L'inversor encara està processant l'ordre d'inici o d'aturada anterior. Espereu abans de tornar-ho a commutar."

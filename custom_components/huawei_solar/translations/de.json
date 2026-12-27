@@ -1698,10 +1698,10 @@
             "message": "Ungültiger Wert für Huawei Solar-Gerät: {error}"
         },
         "invalid_periods_format": {
-            "message": "Ungültiges Periodenformat: Validierung fehlgeschlagen für '{periods}'."
+            "message": "Ungültiges Periodenformat: Validierung fehlgeschlagen für {periods}."
         },
         "invalid_time": {
-            "message": "Ungültige Zeit '{time}': muss zwischen 00:00 und 23:59 liegen."
+            "message": "Ungültige Zeit {time}: muss zwischen 00:00 und 23:59 liegen."
         },
         "inverter_status_change_in_progress": {
             "message": "Der Wechselrichter verarbeitet noch den vorherigen Start- oder Abschaltbefehl. Bitte warten Sie, bevor Sie erneut umschalten."

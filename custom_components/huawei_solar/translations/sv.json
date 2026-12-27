@@ -1698,10 +1698,10 @@
             "message": "Ogiltigt värde för Huawei Solar-enheten: {error}"
         },
         "invalid_periods_format": {
-            "message": "Ogiltigt periodformat: validering misslyckades för '{periods}'."
+            "message": "Ogiltigt periodformat: validering misslyckades för {periods}."
         },
         "invalid_time": {
-            "message": "Ogiltig tid '{time}': måste vara mellan 00:00 och 23:59."
+            "message": "Ogiltig tid {time}: måste vara mellan 00:00 och 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "Växelriktaren bearbetar fortfarande föregående start- eller avstängningskommando. Vänta innan du växlar igen."

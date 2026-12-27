@@ -1698,10 +1698,10 @@
             "message": "Érvénytelen érték a Huawei Solar eszközhöz: {error}"
         },
         "invalid_periods_format": {
-            "message": "Érvénytelen időszak-formátum: az ellenőrzés sikertelen a következőnél: '{periods}'."
+            "message": "Érvénytelen időszak-formátum: az ellenőrzés sikertelen a következőnél: {periods}."
         },
         "invalid_time": {
-            "message": "Érvénytelen időpont '{time}': 00:00 és 23:59 között kell lennie."
+            "message": "Érvénytelen időpont {time}: 00:00 és 23:59 között kell lennie."
         },
         "inverter_status_change_in_progress": {
             "message": "Az inverter még mindig feldolgozza az előző indítási vagy leállítási parancsot. Kérjük, várjon az újbóli átkapcsolás előtt."

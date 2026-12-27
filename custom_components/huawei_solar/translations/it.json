@@ -1698,10 +1698,10 @@
             "message": "Valore non valido per il dispositivo Huawei Solar: {error}"
         },
         "invalid_periods_format": {
-            "message": "Formato dei periodi non valido: convalida non riuscita per '{periods}'."
+            "message": "Formato dei periodi non valido: convalida non riuscita per {periods}."
         },
         "invalid_time": {
-            "message": "Orario non valido '{time}': deve essere compreso tra 00:00 e 23:59."
+            "message": "Orario non valido {time}: deve essere compreso tra 00:00 e 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "L'inverter sta ancora elaborando il comando di avvio o spegnimento precedente. Attendi prima di commutare nuovamente."

@@ -1698,10 +1698,10 @@
             "message": "Valoare invalidă pentru dispozitivul Huawei Solar: {error}"
         },
         "invalid_periods_format": {
-            "message": "Format invalid al perioadelor: validarea a eșuat pentru '{periods}'."
+            "message": "Format invalid al perioadelor: validarea a eșuat pentru {periods}."
         },
         "invalid_time": {
-            "message": "Oră invalidă '{time}': trebuie să fie între 00:00 și 23:59."
+            "message": "Oră invalidă {time}: trebuie să fie între 00:00 și 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "Invertorul procesează încă comanda anterioară de pornire sau oprire. Vă rugăm să așteptați înainte de a comuta din nou."

@@ -1710,10 +1710,10 @@
             "message": "Ongeldige waarde voor Huawei Solar-apparaat: {error}"
         },
         "invalid_periods_format": {
-            "message": "Ongeldig periodeformaat: validatie mislukt voor '{periods}'."
+            "message": "Ongeldig periodeformaat: validatie mislukt voor {periods}."
         },
         "invalid_time": {
-            "message": "Ongeldige tijd '{time}': moet tussen 00:00 en 23:59 liggen."
+            "message": "Ongeldige tijd {time}: moet tussen 00:00 en 23:59 liggen."
         },
         "inverter_status_change_in_progress": {
             "message": "De omvormer verwerkt nog steeds de vorige opstart- of uitschakelopdracht. Wacht even voordat u opnieuw schakelt."

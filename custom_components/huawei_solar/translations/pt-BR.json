@@ -1698,10 +1698,10 @@
             "message": "Valor inválido para o dispositivo Huawei Solar: {error}"
         },
         "invalid_periods_format": {
-            "message": "Formato de períodos inválido: falha na validação para '{periods}'."
+            "message": "Formato de períodos inválido: falha na validação para {periods}."
         },
         "invalid_time": {
-            "message": "Hora inválida '{time}': deve estar entre 00:00 e 23:59."
+            "message": "Hora inválida {time}: deve estar entre 00:00 e 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "O inversor ainda está processando o comando de inicialização ou desligamento anterior. Aguarde antes de alternar novamente."

@@ -1698,10 +1698,10 @@
             "message": "Nieprawidłowa wartość dla urządzenia Huawei Solar: {error}"
         },
         "invalid_periods_format": {
-            "message": "Nieprawidłowy format okresów: walidacja nie powiodła się dla '{periods}'."
+            "message": "Nieprawidłowy format okresów: walidacja nie powiodła się dla {periods}."
         },
         "invalid_time": {
-            "message": "Nieprawidłowy czas '{time}': musi być pomiędzy 00:00 a 23:59."
+            "message": "Nieprawidłowy czas {time}: musi być pomiędzy 00:00 a 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "Falownik nadal przetwarza poprzednie polecenie uruchomienia lub wyłączenia. Poczekaj przed ponownym przełączeniem."

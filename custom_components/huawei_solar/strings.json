@@ -1698,10 +1698,10 @@
             "message": "Invalid value for Huawei Solar device: {error}"
         },
         "invalid_periods_format": {
-            "message": "Invalid periods format: validation failed for '{periods}'."
+            "message": "Invalid periods format: validation failed for {periods}."
         },
         "invalid_time": {
-            "message": "Invalid time '{time}': must be between 00:00 and 23:59."
+            "message": "Invalid time {time}: must be between 00:00 and 23:59."
         },
         "inverter_status_change_in_progress": {
             "message": "The inverter is still processing the previous startup or shutdown command. Please wait before toggling again."
