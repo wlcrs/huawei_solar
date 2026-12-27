@@ -21,6 +21,7 @@ from syrupy.assertion import SnapshotAssertion
 from custom_components.huawei_solar.const import DOMAIN
 
 from .conftest import (
+    as_mock,
     make_config_entry,
     make_default_optimizer_data,
     make_emma_device,
@@ -265,3 +266,157 @@ async def test_sensor_alarm_forcible_charge_and_lg_resu_tou_formatting(
     assert tou_state is not None
     assert tou_state.state == "1"
     assert tou_state.attributes["Period 1"] == "01:00-03:00/0.25"
+
+
+async def test_emma_without_battery_flag_exposes_battery_sensors_and_selects_via_inverter(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Verify EMMA battery sensors & selects still load when only the child inverter reports a battery (#1489, #1492)."""
+    emma = make_emma_device(
+        unit_id=0,
+        has_battery=False,
+        battery_type=rv.StorageProductModel.NONE,
+        registers={
+            rn.EMMA_ESS_CONTROL_MODE: Result(
+                rv.EmmaEssControlMode.MAXIMUM_SELF_CONSUMPTION, None
+            ),
+            rn.STATE_OF_CAPACITY: Result(78.5, "%"),
+        },
+    )
+    inverter = make_sun2000_device(
+        unit_id=1,
+        primary_device=emma,
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+    )
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0, 1],
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, emma, sub_devices={1: inverter})
+    await entry.runtime_data[0].update_coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    soc_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{emma.serial_number}_{rn.STATE_OF_CAPACITY}"
+    )
+    assert soc_id is not None
+    soc_state = hass.states.get(soc_id)
+    assert soc_state is not None
+    assert soc_state.state == "78.5"
+
+    ess_select_id = entity_registry.async_get_entity_id(
+        "select", DOMAIN, f"{emma.serial_number}_{rn.EMMA_ESS_CONTROL_MODE}"
+    )
+    assert ess_select_id is not None
+    ess_state = hass.states.get(ess_select_id)
+    assert ess_state is not None
+    assert ess_state.state == "maximum_self_consumption"
+
+
+async def test_lg_resu_behind_emma_omits_luna_and_tou_registers(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Verify SUN2000 + LG RESU behind EMMA skips LUNA2000/TOU registers and exposes LG SOH (#1473)."""
+    emma = make_emma_device(unit_id=0)
+    inverter = make_sun2000_device(
+        unit_id=1,
+        primary_device=emma,
+        battery_1_type=rv.StorageProductModel.LG_RESU,
+        registers={
+            rn.STORAGE_UNIT_1_STATE_OF_HEALTH: Result(98, "%"),
+            rn.STORAGE_STATE_OF_CAPACITY: Result(65.0, "%"),
+        },
+    )
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0, 1],
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, emma, sub_devices={1: inverter})
+    inv_data = entry.runtime_data[1]
+    assert inv_data.energy_storage_update_coordinator is not None
+    await inv_data.energy_storage_update_coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    polled_registers = {
+        reg
+        for call_args in as_mock(inverter.batch_update).await_args_list
+        for reg in call_args.args[0]
+    }
+    assert (
+        rn.STORAGE_HUAWEI_LUNA2000_TIME_OF_USE_CHARGING_AND_DISCHARGING_PERIODS
+        not in polled_registers
+    )
+    assert rn.STORAGE_LG_RESU_TIME_OF_USE_PRICE_PERIODS not in polled_registers
+    assert rn.STORAGE_UNIT_1_STATE_OF_HEALTH in polled_registers
+
+    soh_id = entity_registry.async_get_entity_id(
+        "sensor",
+        DOMAIN,
+        f"{inverter.serial_number}_{rn.STORAGE_UNIT_1_STATE_OF_HEALTH}",
+    )
+    assert soh_id is not None
+    soh_state = hass.states.get(soh_id)
+    assert soh_state is not None
+    assert soh_state.state == "98"
+
+
+async def test_inverter_parameters_held_by_energy_manager_split_writable_and_locked(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Verify EMMA-held inverter settings are omitted as writable entities while unheld ones stay available (#1493, #1495, #1382)."""
+    emma = make_emma_device(unit_id=0)
+    inverter = make_sun2000_device(
+        unit_id=1,
+        primary_device=emma,
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+        parameters_held_by_energy_manager=(
+            rv.ParameterLockFlags.END_OF_CHARGE_SOC
+            | rv.ParameterLockFlags.CHARGE_FROM_GRID
+        ),
+        registers={
+            rn.STORAGE_MAXIMUM_CHARGING_POWER: Result(5000.0, "W"),
+            rn.STORAGE_MAXIMUM_CHARGE_POWER: Result(5000.0, "W"),
+            rn.STORAGE_CHARGING_CUTOFF_CAPACITY: Result(100.0, "%"),
+            rn.STORAGE_CHARGE_FROM_GRID_FUNCTION: Result(True, None),
+        },
+    )
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0, 1],
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, emma, sub_devices={1: inverter})
+
+    # Held parameters are NOT exposed as writable number/switch
+    assert (
+        entity_registry.async_get_entity_id(
+            "number",
+            DOMAIN,
+            f"{inverter.serial_number}_{rn.STORAGE_CHARGING_CUTOFF_CAPACITY}",
+        )
+        is None
+    )
+    assert (
+        entity_registry.async_get_entity_id(
+            "switch",
+            DOMAIN,
+            f"{inverter.serial_number}_{rn.STORAGE_CHARGE_FROM_GRID_FUNCTION}",
+        )
+        is None
+    )
+
+    # Unheld parameter remains writable and available immediately
+    max_chg_id = entity_registry.async_get_entity_id(
+        "number",
+        DOMAIN,
+        f"{inverter.serial_number}_{rn.STORAGE_MAXIMUM_CHARGING_POWER}",
+    )
+    assert max_chg_id is not None
+    max_chg_state = hass.states.get(max_chg_id)
+    assert max_chg_state is not None
+    assert max_chg_state.state == "5000.0"

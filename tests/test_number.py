@@ -371,3 +371,75 @@ async def test_emma_has_battery_false_with_inverter_battery_refreshes_after_setu
     state = hass.states.get(num_id)
     assert state is not None
     assert state.state == "3500.0"
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_negative_active_power_percentage_derating_write(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Verify negative percentages can be written to ACTIVE_POWER_PERCENTAGE_DERATING (#1328)."""
+    device = make_sun2000_device(
+        registers={rn.ACTIVE_POWER_PERCENTAGE_DERATING: Result(100.0, "%")},
+    )
+    entry = make_config_entry(enable_parameter_configuration=True)
+    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+        await setup_integration(hass, entry, device)
+
+    entity_id = entity_registry.async_get_entity_id(
+        NUMBER_DOMAIN,
+        DOMAIN,
+        f"{device.serial_number}_{rn.ACTIVE_POWER_PERCENTAGE_DERATING}",
+    )
+    assert entity_id is not None
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: -51.5},
+        blocking=True,
+    )
+    as_mock(device.set).assert_awaited_once_with(
+        rn.ACTIVE_POWER_PERCENTAGE_DERATING, -51.5
+    )
+
+
+@pytest.mark.parametrize(
+    ("cable_current", "expected_max"),
+    [
+        (0.0, 32.0),  # no cable plugged in -> fallback to native_max_value
+        (16.0, 16.0),  # 16A cable caps max current to 16A
+        (64.0, 32.0),  # higher cable rating clamped by native_max_value=32A
+    ],
+)
+async def test_charger_gun_max_current_clamping(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    cable_current: float,
+    expected_max: float,
+) -> None:
+    """Verify SmartAcGun max current clamps to cable rating when plugged in (#1505)."""
+    emma = make_emma_device(unit_id=0)
+    gun = make_smart_ac_gun_device(
+        unit_id=3,
+        primary_device=emma,
+        registers={
+            rn.CHARGER_GUN_MAX_CURRENT: Result(10.0, "A"),
+            rn.CHARGER_CABLE_MAX_CURRENT: Result(cable_current, "A"),
+        },
+    )
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0, 3],
+        enable_parameter_configuration=True,
+    )
+    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+        await setup_integration(hass, entry, emma, sub_devices={3: gun})
+
+    gun_id = entity_registry.async_get_entity_id(
+        NUMBER_DOMAIN, DOMAIN, f"{gun.serial_number}_{rn.CHARGER_GUN_MAX_CURRENT}"
+    )
+    assert gun_id is not None
+    state = hass.states.get(gun_id)
+    assert state is not None
+    assert state.attributes[ATTR_MAX] == expected_max

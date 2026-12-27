@@ -886,3 +886,51 @@ async def test_service_device_error_wrapping(
             {ATTR_DEVICE_ID: bat_id},
             blocking=True,
         )
+
+
+async def test_tou_period_edge_cases_24_00_trailing_newline_and_empty_clear(
+    hass: HomeAssistant, device_registry: dr.DeviceRegistry
+) -> None:
+    """Verify TOU schedules accept 24:00 end time, trailing newlines, and empty string clear (#1403, #1507)."""
+    device = make_sun2000_device(
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+    )
+    entry = make_config_entry(enable_parameter_configuration=True)
+    await setup_integration(hass, entry, device)
+    bat_id = _device_id(
+        device_registry,
+        f"{device.serial_number}/connected_energy_storage",
+        entry.entry_id,
+    )
+
+    # 24:00 end time + trailing newline
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_TOU_PERIODS,
+        {ATTR_DEVICE_ID: bat_id, "periods": "00:00-24:00/1234567/+\n"},
+        blocking=True,
+    )
+    as_mock(device.set).assert_awaited_once_with(
+        rn.STORAGE_HUAWEI_LUNA2000_TIME_OF_USE_CHARGING_AND_DISCHARGING_PERIODS,
+        [
+            HUAWEI_LUNA2000_TimeOfUsePeriod(
+                0,
+                1440,
+                ChargeFlag.CHARGE,
+                (True, True, True, True, True, True, True),
+            )
+        ],
+    )
+
+    # Empty string clears TOU periods
+    as_mock(device.set).reset_mock()
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_TOU_PERIODS,
+        {ATTR_DEVICE_ID: bat_id, "periods": ""},
+        blocking=True,
+    )
+    as_mock(device.set).assert_awaited_once_with(
+        rn.STORAGE_HUAWEI_LUNA2000_TIME_OF_USE_CHARGING_AND_DISCHARGING_PERIODS,
+        [],
+    )

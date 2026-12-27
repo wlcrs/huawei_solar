@@ -948,3 +948,174 @@ async def test_progress_step_handles_immediately_completing_task(
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "cannot_connect"
+
+
+async def test_reconfigure_round_trip_tcp_to_serial_and_back(
+    hass: HomeAssistant,
+) -> None:
+    """Verify reconfiguring TCP -> Serial -> TCP clears stale connection fields (#1422)."""
+    entry = make_config_entry(
+        host="192.168.1.10",
+        port=502,
+        slave_ids=[1],
+        unique_id="HV2210000001",
+        enable_parameter_configuration=True,
+        username="installer",
+        password="secret",
+    )
+    entry.add_to_hass(hass)
+
+    # TCP -> Serial
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_TYPE: "serial"}
+    )
+    assert result["step_id"] == "setup_serial"
+    with patch(
+        "custom_components.huawei_solar.config_flow.validate_serial_setup",
+        new=AsyncMock(
+            return_value={
+                "model_name": "SUN2000-10KTL-M1",
+                "serial_number": "HV2210000001",
+            }
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_PORT: "/dev/ttyUSB0", CONF_BAUDRATE: "19200", CONF_SLAVE_IDS: "1"},
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] is None
+    assert entry.data[CONF_PORT] == "/dev/ttyUSB0"
+    assert entry.data[CONF_BAUDRATE] == 19200
+    assert entry.data[CONF_USERNAME] is None
+    assert entry.data[CONF_PASSWORD] is None
+    assert entry.data[CONF_ENABLE_PARAMETER_CONFIGURATION] is True
+
+    # Serial -> TCP
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_TYPE: "network"}
+    )
+    assert result["step_id"] == "setup_network"
+    with patch(
+        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        new=AsyncMock(
+            return_value={
+                "model_name": "SUN2000-10KTL-M1",
+                "serial_number": "HV2210000001",
+                "has_write_permission": True,
+            }
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_HOST: "192.168.1.25",
+                CONF_PORT: 6607,
+                CONF_SLAVE_IDS: "0",
+                CONF_ENABLE_PARAMETER_CONFIGURATION: False,
+            },
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"])
+    assert result["step_id"] == "confirm_setup"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] == "192.168.1.25"
+    assert entry.data[CONF_PORT] == 6607
+    assert entry.data[CONF_SLAVE_IDS] == [0]
+    assert entry.data[CONF_ENABLE_PARAMETER_CONFIGURATION] is False
+
+
+async def test_reconfigure_escalate_permissions_stores_credentials(
+    hass: HomeAssistant,
+) -> None:
+    """Verify reconfiguring to enable elevated permissions runs login and persists credentials (#1286)."""
+    entry = make_config_entry(
+        host="192.168.1.10",
+        port=502,
+        slave_ids=[1],
+        unique_id="HV2210000001",
+        enable_parameter_configuration=False,
+        username=None,
+        password=None,
+    )
+    entry.add_to_hass(hass)
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_TYPE: "network"}
+    )
+    with patch(
+        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        new=_async_return(
+            {
+                "model_name": "SUN2000-10KTL-M1",
+                "serial_number": "HV2210000001",
+                "has_write_permission": False,
+            }
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_HOST: "192.168.1.10",
+                CONF_PORT: 502,
+                CONF_SLAVE_IDS: "1",
+                CONF_ENABLE_PARAMETER_CONFIGURATION: True,
+            },
+        )
+        assert result["type"] is FlowResultType.SHOW_PROGRESS
+        await hass.async_block_till_done(wait_background_tasks=True)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"])
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "network_login"
+
+    with patch(
+        "custom_components.huawei_solar.config_flow.validate_network_setup_login",
+        new=AsyncMock(return_value=True),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_USERNAME: "installer", CONF_PASSWORD: "elevated-password"},
+        )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_ENABLE_PARAMETER_CONFIGURATION] is True
+    assert entry.data[CONF_USERNAME] == "installer"
+    assert entry.data[CONF_PASSWORD] == "elevated-password"
+
+
+async def test_auto_slave_discovery_handles_nonzero_first_unit_id() -> None:
+    """Verify auto-discovery finds a device whose first unit_id is 2 rather than 0 (#1305)."""
+    client = make_mock_client(0)
+
+    async def _get_infos(unit_client: MagicMock) -> list[HuaweiDeviceInfo]:
+        if unit_client.unit_id == 2:
+            return [
+                HuaweiDeviceInfo(
+                    model="SUN2000-10KTL-M1",
+                    software_version="V100",
+                    interface_protocol_version="3.0",
+                    esn="SN2",
+                    device_id=2,
+                    feature_version=None,
+                    unknown_field=None,
+                    product_type="Inverter",
+                    parent_device_id=None,
+                ),
+            ]
+        raise TimeoutError("no response")
+
+    with patch(
+        "custom_components.huawei_solar.config_flow.get_device_infos",
+        side_effect=_get_infos,
+    ):
+        result = await _auto_slave_discovery(client)
+
+    assert result == (2, [])

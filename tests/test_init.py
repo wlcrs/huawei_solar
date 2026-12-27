@@ -617,3 +617,127 @@ async def test_setup_stops_all_devices_when_platform_forwarding_fails(
     assert entry.state is ConfigEntryState.SETUP_ERROR
     as_mock(sub1.stop).assert_awaited_once()
     as_mock(primary.stop).assert_awaited_once()
+
+
+async def test_no_write_permission_probe_when_parameter_configuration_disabled(
+    hass: HomeAssistant,
+) -> None:
+    """Verify has_write_permission and login are never called when disabled (#1364)."""
+    device = make_sun2000_device(
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+    )
+    entry = make_config_entry(enable_parameter_configuration=False)
+    await setup_integration(hass, entry, device)
+
+    assert entry.state is ConfigEntryState.LOADED
+    as_mock(device.has_write_permission).assert_not_awaited()
+    as_mock(device.login).assert_not_awaited()
+
+
+async def test_refresh_and_recovery_never_write_registers(hass: HomeAssistant) -> None:
+    """Verify setup, refresh, failed refresh, and recovery never call device.set (#1327)."""
+    device = make_sun2000_device(
+        battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000,
+        registers={
+            rn.DEVICE_STATUS: Result("On-grid", None),
+            rn.STORAGE_EXCESS_PV_ENERGY_USE_IN_TOU: Result(
+                rv.StorageExcessPvEnergyUseInTOU.FED_TO_GRID, None
+            ),
+            rn.STORAGE_WORKING_MODE_SETTINGS: Result(
+                rv.StorageWorkingModesC.TIME_OF_USE_LUNA2000, None
+            ),
+        },
+    )
+    entry = make_config_entry(enable_parameter_configuration=True)
+    await setup_integration(hass, entry, device)
+
+    coord = entry.runtime_data[0].configuration_update_coordinator
+    assert coord is not None
+
+    # Trigger a failed refresh followed by a recovered refresh
+    original_batch = device.batch_update
+    device.__dict__["batch_update"] = AsyncMock(
+        side_effect=ConnectionInterruptedException("dropped")
+    )
+    await coord.async_refresh()
+    assert coord.last_update_success is False
+
+    device.__dict__["batch_update"] = original_batch
+    await coord.async_refresh()
+    assert coord.last_update_success is True
+
+    as_mock(device.set).assert_not_awaited()
+
+
+async def test_multiple_schargers_link_each_gun_to_preceding_charger(
+    hass: HomeAssistant, device_registry: dr.DeviceRegistry
+) -> None:
+    """Verify multiple SChargers link each SmartAcGun to the highest SCharger below it (#1468)."""
+    emma = make_emma_device(unit_id=0)
+    charger_a = make_scharger_device(
+        unit_id=2, serial_number="SCHG_A", primary_device=emma
+    )
+    gun_a = make_smart_ac_gun_device(
+        unit_id=3, serial_number="SGUN_A", primary_device=emma
+    )
+    charger_b = make_scharger_device(
+        unit_id=6, serial_number="SCHG_B", primary_device=emma
+    )
+    gun_b = make_smart_ac_gun_device(
+        unit_id=7, serial_number="SGUN_B", primary_device=emma
+    )
+
+    # Deliberately unsorted slave IDs
+    entry = make_config_entry(
+        unique_id=emma.serial_number,
+        title=emma.model_name,
+        slave_ids=[0, 7, 3, 6, 2],
+    )
+    await setup_integration(
+        hass,
+        entry,
+        emma,
+        sub_devices={2: charger_a, 3: gun_a, 6: charger_b, 7: gun_b},
+    )
+
+    dev_a = device_registry.async_get_device_by_identifier(
+        (DOMAIN, "SCHG_A"), entry.entry_id
+    )
+    dev_b = device_registry.async_get_device_by_identifier(
+        (DOMAIN, "SCHG_B"), entry.entry_id
+    )
+    child_a = device_registry.async_get_child_device_by_identifier(
+        (DOMAIN, "SGUN_A"), entry.entry_id
+    )
+    child_b = device_registry.async_get_child_device_by_identifier(
+        (DOMAIN, "SGUN_B"), entry.entry_id
+    )
+    assert dev_a is not None
+    assert dev_b is not None
+    assert child_a is not None
+    assert child_b is not None
+    assert child_a.parent_device_id == dev_a.id
+    assert child_b.parent_device_id == dev_b.id
+
+
+async def test_smartlogger_meter_and_inverter_with_elevated_permissions(
+    hass: HomeAssistant,
+) -> None:
+    """Verify SmartLogger + Inverter + Meter works with elevated permissions (#1342, #1477)."""
+    logger = make_smartlogger_device(unit_id=0)
+    inverter = make_sun2000_device(
+        unit_id=1, has_optimizers=True, primary_device=logger
+    )
+    meter = make_meter_device(unit_id=11, primary_device=logger)
+
+    entry = make_config_entry(
+        unique_id=logger.serial_number,
+        title=logger.model_name,
+        slave_ids=[0, 1, 11],
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, logger, sub_devices={1: inverter, 11: meter})
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert len(entry.runtime_data) == 3
+    as_mock(inverter.get_optimizer_system_information_data).assert_not_awaited()
