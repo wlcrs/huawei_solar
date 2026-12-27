@@ -743,6 +743,7 @@ async def async_stop_forcible_charge(device: HuaweiSolarDevice) -> None:
         rn.STORAGE_FORCIBLE_CHARGE_DISCHARGE_WRITE,
         rv.StorageForcibleChargeDischarge.STOP,
     )
+    await device.set(rn.STORAGE_FORCIBLE_CHARGE_POWER, 0)
     await device.set(rn.STORAGE_FORCIBLE_DISCHARGE_POWER, 0)
     await device.set(
         rn.STORAGE_FORCED_CHARGING_AND_DISCHARGING_PERIOD,
