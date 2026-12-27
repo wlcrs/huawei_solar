@@ -681,10 +681,10 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
     @override
     async def async_set_native_value(self, value: float) -> None:
         """Set a new value."""
-        if await self._async_set_register(
+        await self._async_set_register(
             self.entity_description.register_name, float(value)
-        ):
-            self._attr_native_value = float(value)
+        )
+        self._attr_native_value = float(value)
 
         await self.coordinator.async_request_refresh()
 

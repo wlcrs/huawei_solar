@@ -24,8 +24,6 @@ from huawei_solar import (
     RegisterName,
     SUN2000Device,
     TimeOfUsePeriodsException,
-    register_names as rn,
-    register_values as rv,
 )
 from huawei_solar.modbus_pdu import PermissionDeniedError
 
@@ -47,6 +45,20 @@ class HuaweiSolarDeviceData:
     configuration_update_coordinator: HuaweiSolarUpdateCoordinator | None
     has_write_permission: bool = False
 
+    @property
+    def coordinators(
+        self,
+    ) -> dict[
+        str, HuaweiSolarUpdateCoordinator | HuaweiSolarOptimizerUpdateCoordinator
+    ]:
+        """Return all active coordinators for this device keyed by role."""
+        result: dict[
+            str, HuaweiSolarUpdateCoordinator | HuaweiSolarOptimizerUpdateCoordinator
+        ] = {"main": self.update_coordinator}
+        if self.configuration_update_coordinator is not None:
+            result["config"] = self.configuration_update_coordinator
+        return result
+
 
 @dataclass(kw_only=True)
 class HuaweiSolarInverterData(HuaweiSolarDeviceData):
@@ -63,6 +75,23 @@ class HuaweiSolarInverterData(HuaweiSolarDeviceData):
     power_meter_update_coordinator: HuaweiSolarUpdateCoordinator | None
     energy_storage_update_coordinator: HuaweiSolarUpdateCoordinator | None
     optimizer_update_coordinator: HuaweiSolarOptimizerUpdateCoordinator | None
+
+    @property
+    @override
+    def coordinators(
+        self,
+    ) -> dict[
+        str, HuaweiSolarUpdateCoordinator | HuaweiSolarOptimizerUpdateCoordinator
+    ]:
+        """Return all active coordinators for this inverter keyed by role."""
+        result = super().coordinators
+        if self.power_meter_update_coordinator is not None:
+            result["power_meter"] = self.power_meter_update_coordinator
+        if self.energy_storage_update_coordinator is not None:
+            result["battery"] = self.energy_storage_update_coordinator
+        if self.optimizer_update_coordinator is not None:
+            result["optimizer"] = self.optimizer_update_coordinator
+        return result
 
 
 type HuaweiSolarConfigEntry = ConfigEntry[list[HuaweiSolarDeviceData]]
@@ -120,11 +149,9 @@ class HuaweiSolarEntity(Entity):
     _attr_has_entity_name = True
     device: HuaweiSolarDevice
 
-    async def _async_set_register(self, register: RegisterName, value: Any) -> bool:
+    async def _async_set_register(self, register: RegisterName, value: Any) -> None:
         """Write a register and translate device communication errors."""
-        return await async_call_with_device_error_handling(
-            self.device.set(register, value)
-        )
+        await async_call_with_device_error_handling(self.device.set(register, value))
 
 
 class HuaweiSolarEntityContext(TypedDict):
@@ -205,35 +232,10 @@ class HuaweiSolarCoordinatorEntity[
         self._async_update_attrs()
 
 
-HELD_BY_ENERGY_MANAGER: dict[RegisterName, rv.ParameterLockFlags] = {
-    rn.ACTIVE_POWER_PERCENTAGE_DERATING: (
-        rv.ParameterLockFlags.ACTIVE_POWER_PERCENTAGE_DERATING
-    ),
-    rn.ACTIVE_POWER_FIXED_VALUE_DERATING: (
-        rv.ParameterLockFlags.ACTIVE_POWER_FIXED_VALUE_DERATING
-    ),
-    rn.STORAGE_CHARGE_FROM_GRID_FUNCTION: rv.ParameterLockFlags.CHARGE_FROM_GRID,
-    rn.STORAGE_POWER_OF_CHARGE_FROM_GRID: (
-        rv.ParameterLockFlags.GRID_CHARGE_MAXIMUM_POWER
-    ),
-    rn.STORAGE_GRID_CHARGE_CUTOFF_STATE_OF_CHARGE: (
-        rv.ParameterLockFlags.GRID_CHARGE_CUTOFF_SOC
-    ),
-    rn.STORAGE_CHARGING_CUTOFF_CAPACITY: rv.ParameterLockFlags.END_OF_CHARGE_SOC,
-    rn.STORAGE_DISCHARGING_CUTOFF_CAPACITY: rv.ParameterLockFlags.END_OF_DISCHARGE_SOC,
-}
-"""Inverter settings an energy manager can hold, with their flag in register 30298."""
-
-
 def is_held_by_energy_manager(device: HuaweiSolarDevice, register_name: str) -> bool:
     """Whether an energy manager (EMMA) holds this inverter setting.
 
     The FusionSolar app shows such a setting read-only and asks to set it on the
     energy manager instead. The library reads the flags once during setup.
     """
-    return (
-        isinstance(device, SUN2000Device)
-        and register_name in HELD_BY_ENERGY_MANAGER
-        and HELD_BY_ENERGY_MANAGER[RegisterName(register_name)]
-        in device.parameters_held_by_energy_manager
-    )
+    return device.is_parameter_held_by_energy_manager(register_name)

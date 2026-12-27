@@ -84,9 +84,8 @@ def _attach_device_mocks(
             return reg_store[register_name]
         return Result(None, None)
 
-    async def _set(register_name: RegisterName, value: Any) -> bool:
+    async def _set(register_name: RegisterName, value: Any) -> None:
         reg_store[register_name] = Result(value, None)
-        return True
 
     device.__dict__.update(
         {

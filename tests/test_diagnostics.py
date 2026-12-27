@@ -74,7 +74,9 @@ async def test_diagnostics_sun2000_with_battery_meter_and_optimizers(
 
     assert diagnostics["config_entry_data"]["password"] == "**REDACTED**"
     assert diagnostics["config_entry_data"]["username"] == "**REDACTED**"
-    assert diagnostics["device_1"]["_type"] == "SUN2000"
+    assert diagnostics["device_1"]["_type"] == "SUN2000Device"
+    assert diagnostics["device_1"]["unit_id"] == 1
+    assert "serial_number" not in diagnostics["device_1"]
     assert (
         diagnostics["device_1_battery_data"][rn.STORAGE_UNIT_1_SERIAL_NUMBER]
         == "**REDACTED**"
@@ -127,7 +129,7 @@ async def test_diagnostics_emma_and_sdongle(
     )
 
     assert diagnostics["device_0"]["_type"] == "EMMADevice"
-    assert diagnostics["device_0"]["serial_number"] == "**REDACTED**"
+    assert "serial_number" not in diagnostics["device_0"]
     assert diagnostics["device_100"]["_type"] == "SDongleDevice"
     assert "serial_number" not in diagnostics["device_100"]
     assert diagnostics["device_100_data"][rn.SDONGLE_4G_APN] == "**REDACTED**"

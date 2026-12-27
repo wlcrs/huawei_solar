@@ -1250,14 +1250,14 @@ wheels = [
 
 [[package]]
 name = "huawei-solar"
-version = "3.3.0b1"
+version = "3.3.0b2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "tmodbus", extra = ["async-serial"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/6c/543b438047419cb94831961081768082d1427752b3a17a1227e4bc113a40/huawei_solar-3.3.0b1.tar.gz", hash = "sha256:c8f695529c2f8cf877e446891b7757dd9b44e7f118977f885e6053202046f3b4", size = 268845, upload-time = "2026-11-29T10:17:08.434Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e3/5d/da33704d2f1cb404d5a6a300f37788294a4ddb662c3d849299d37359578f/huawei_solar-3.3.0b2.tar.gz", hash = "sha256:c367ade566b37acd0c49563fb6f410f8604954f271e9ba10a300c79e4edbf643", size = 290576, upload-time = "2026-12-27T15:35:26.638Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/ed/f75a35c279415d7642044161c4865db966535d85dddbdabad8a1062f01c5/huawei_solar-3.3.0b1-py3-none-any.whl", hash = "sha256:22e1515ee9d8566e7c03223ddb9d63705b2f66fb3a95bd32b647990da7fa57de", size = 145354, upload-time = "2026-11-29T10:17:07.156Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/15/f70b86f35108f4ab803938a933d51319303a6c68f17f4770792f54a82d1c/huawei_solar-3.3.0b2-py3-none-any.whl", hash = "sha256:0e79b9cfb331cc6f8213715ab1991440fd241868e98f2549c3090e67cb5758e4", size = 147310, upload-time = "2026-12-27T15:35:24.899Z" },
 ]
 
 [[package]]
@@ -1277,7 +1277,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "huawei-solar", specifier = "==3.3.0b1" }]
+requires-dist = [{ name = "huawei-solar", specifier = "==3.3.0b2" }]
 
 [package.metadata.requires-dev]
 dev = [
