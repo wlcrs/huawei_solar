@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
+from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
@@ -202,3 +203,268 @@ async def test_optimizer_coordinator_success_and_errors(hass: HomeAssistant) -> 
         device.get_latest_optimizer_history_data = AsyncMock(side_effect=exc)  # type: ignore[method-assign]
         with pytest.raises(expected):
             await coordinator._async_update_data()
+
+
+async def test_update_coordinator_bisects_single_rejected_register_and_quarantines(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """One rejected register (0x03) is isolated and skipped while healthy registers stay available (#1519)."""
+    values: dict[rn.RegisterName, Result[Any]] = {
+        rn.ACTIVE_POWER: Result(3500, "W"),
+        rn.INPUT_POWER: Result(3600, "W"),
+        rn.INTERNAL_TEMPERATURE: Result(42.1, "°C"),
+        rn.EFFICIENCY: Result(98.2, "%"),
+        rn.ACTIVE_POWER_LIMITATION_MODE: Result(0, None),
+    }
+
+    async def _batch_update(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if rn.ACTIVE_POWER_LIMITATION_MODE in names:
+            raise ReadException(
+                "Failed to read registers active_power_limitation_mode",
+                modbus_exception_code=0x03,
+            )
+        return {name: values[name] for name in names}
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_batch_update)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass,
+        _LOGGER,
+        config_entry=entry,
+        device=device,
+        name="test_coord",
+    )
+    unsubs = [
+        coordinator.async_add_listener(lambda: None, {"register_names": [reg]})
+        for reg in values
+    ]
+    try:
+        caplog.set_level(logging.ERROR)
+        data = await coordinator._async_update_data()
+        assert set(data.keys()) == set(values) - {rn.ACTIVE_POWER_LIMITATION_MODE}
+        assert "active_power_limitation_mode (Modbus 0x03)" in caplog.text
+
+        # Subsequent poll skips the quarantined register in a single batch call with no errors
+        as_mock(device.batch_update).reset_mock()
+        caplog.clear()
+        data2 = await coordinator._async_update_data()
+        assert set(data2.keys()) == set(values) - {rn.ACTIVE_POWER_LIMITATION_MODE}
+        assert as_mock(device.batch_update).await_count == 1
+        assert (
+            rn.ACTIVE_POWER_LIMITATION_MODE
+            not in as_mock(device.batch_update).call_args.args[0]
+        )
+        assert caplog.text == ""
+    finally:
+        for unsub in unsubs:
+            unsub()
+
+
+async def test_update_coordinator_clears_quarantine_when_entity_disabled_and_reenabled(
+    hass: HomeAssistant,
+) -> None:
+    """Disabling and re-enabling a quarantined entity retries reading its register."""
+    reject_bad = True
+
+    async def _batch_update(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if reject_bad and rn.ACTIVE_POWER_LIMITATION_MODE in names:
+            raise ReadException("rejected", modbus_exception_code=0x02)
+        return {name: Result(1, None) for name in names}
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_batch_update)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub_good = coordinator.async_add_listener(
+        lambda: None, {"register_names": [rn.ACTIVE_POWER]}
+    )
+    unsub_bad = coordinator.async_add_listener(
+        lambda: None, {"register_names": [rn.ACTIVE_POWER_LIMITATION_MODE]}
+    )
+    try:
+        data = await coordinator._async_update_data()
+        assert list(data.keys()) == [rn.ACTIVE_POWER]
+
+        # Disable the bad entity -> poll forgets its quarantine
+        unsub_bad()
+        await coordinator._async_update_data()
+
+        # Re-enable after firmware now supports it -> register is read again
+        reject_bad = False
+        unsub_bad = coordinator.async_add_listener(
+            lambda: None, {"register_names": [rn.ACTIVE_POWER_LIMITATION_MODE]}
+        )
+        data = await coordinator._async_update_data()
+        assert set(data.keys()) == {rn.ACTIVE_POWER, rn.ACTIVE_POWER_LIMITATION_MODE}
+    finally:
+        unsub_good()
+        unsub_bad()
+
+
+async def test_update_coordinator_splits_across_unmapped_register_gap(
+    hass: HomeAssistant,
+) -> None:
+    """When two registers fail only when combined, bisect learns the gap split without quarantining."""
+
+    async def _batch_update(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if rn.INPUT_POWER in names and rn.ACTIVE_POWER in names:
+            raise ReadException("gap error", modbus_exception_code=0x02)
+        return {name: Result(100, "W") for name in names}
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_batch_update)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub = coordinator.async_add_listener(
+        lambda: None, {"register_names": [rn.INPUT_POWER, rn.ACTIVE_POWER]}
+    )
+    try:
+        data = await coordinator._async_update_data()
+        assert set(data.keys()) == {rn.INPUT_POWER, rn.ACTIVE_POWER}
+
+        # Next poll directly reads the two segments without hitting the combined error
+        as_mock(device.batch_update).reset_mock()
+        data2 = await coordinator._async_update_data()
+        assert set(data2.keys()) == {rn.INPUT_POWER, rn.ACTIVE_POWER}
+        assert as_mock(device.batch_update).await_count == 2
+        assert as_mock(device.batch_update).call_args_list[0].args[0] == [
+            rn.INPUT_POWER
+        ]
+        assert as_mock(device.batch_update).call_args_list[1].args[0] == [
+            rn.ACTIVE_POWER
+        ]
+    finally:
+        unsub()
+
+
+async def test_update_coordinator_aborts_bisect_when_all_or_too_many_registers_fail(
+    hass: HomeAssistant,
+) -> None:
+    """When all registers fail (or > cap), raise UpdateFailed without quarantining anything."""
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(  # type: ignore[method-assign]
+        side_effect=ReadException("all rejected", modbus_exception_code=0x02)
+    )
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub = coordinator.async_add_listener(
+        lambda: None,
+        {
+            "register_names": [
+                rn.INPUT_POWER,
+                rn.ACTIVE_POWER,
+                rn.REACTIVE_POWER,
+                rn.EFFICIENCY,
+                rn.INTERNAL_TEMPERATURE,
+            ]
+        },
+    )
+    try:
+        with pytest.raises(UpdateFailed):
+            await coordinator._async_update_data()
+        # Quarantine must remain empty so next poll still attempts all registers
+        assert coordinator.rejected_registers == {}
+        assert coordinator.split_after == []
+    finally:
+        unsub()
+
+
+async def test_update_coordinator_does_not_bisect_on_0x04_or_meter_offline(
+    hass: HomeAssistant,
+) -> None:
+    """0x04 (ServerDeviceFailure) and power meter going offline must not bisect or quarantine."""
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(  # type: ignore[method-assign]
+        side_effect=ReadException("device failure", modbus_exception_code=0x04)
+    )
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub = coordinator.async_add_listener(
+        lambda: None, {"register_names": [rn.INPUT_POWER, rn.ACTIVE_POWER]}
+    )
+    try:
+        with pytest.raises(UpdateFailed):
+            await coordinator._async_update_data()
+        assert as_mock(device.batch_update).await_count == 1
+        assert coordinator.rejected_registers == {}
+
+        # Simulate power_meter_online flipping True -> False during a 0x02 failure
+        async def _meter_goes_offline(
+            _names: list[rn.RegisterName],
+        ) -> dict[rn.RegisterName, Result[Any]]:
+            device.power_meter_online = False
+            raise ReadException("meter offline", modbus_exception_code=0x02)
+
+        device.power_meter_online = True
+        device.batch_update = AsyncMock(side_effect=_meter_goes_offline)  # type: ignore[method-assign]
+        with pytest.raises(UpdateFailed):
+            await coordinator._async_update_data()
+        assert as_mock(device.batch_update).await_count == 1
+        assert coordinator.rejected_registers == {}
+    finally:
+        unsub()
+
+
+async def test_update_coordinator_mid_bisect_timeout_does_not_commit_quarantine(
+    hass: HomeAssistant,
+) -> None:
+    """A TimeoutError mid-bisect aborts cleanly without committing partial quarantine state."""
+    calls = 0
+
+    async def _flaky_batch(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise ReadException("bad reg", modbus_exception_code=0x03)
+        if len(names) == 1 and names[0] == rn.INPUT_POWER:
+            raise ReadException("bad reg", modbus_exception_code=0x03)
+        if calls >= 3:
+            raise TimeoutError("lost connection mid-bisect")
+        raise ReadException("bad reg", modbus_exception_code=0x03)
+
+    device = make_sun2000_device()
+    device.batch_update = AsyncMock(side_effect=_flaky_batch)  # type: ignore[method-assign]
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+
+    coordinator = HuaweiSolarUpdateCoordinator(
+        hass, _LOGGER, config_entry=entry, device=device, name="test_coord"
+    )
+    unsub = coordinator.async_add_listener(
+        lambda: None,
+        {"register_names": [rn.INPUT_POWER, rn.ACTIVE_POWER, rn.INTERNAL_TEMPERATURE]},
+    )
+    try:
+        with pytest.raises(UpdateFailed, match="Timeout"):
+            await coordinator._async_update_data()
+        assert coordinator.rejected_registers == {}
+        assert coordinator.split_after == []
+    finally:
+        unsub()

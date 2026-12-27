@@ -9,12 +9,17 @@ from homeassistant.const import CONF_PASSWORD, CONF_UNIQUE_ID, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from huawei_solar import EMMADevice, register_names as rn
+from huawei_solar import EMMADevice, RegisterName, register_names as rn
+from huawei_solar.registers import REGISTERS
 
 from .types import (
     HuaweiSolarConfigEntry,
     HuaweiSolarDeviceData,
     HuaweiSolarInverterData,
+)
+from .update_coordinator import (
+    HuaweiSolarOptimizerUpdateCoordinator,
+    HuaweiSolarUpdateCoordinator,
 )
 
 TO_REDACT = {
@@ -30,6 +35,7 @@ TO_REDACT = {
     rn.SDONGLE_4G_APN,
     rn.SDONGLE_4G_DIAL_NUMBER,
     rn.SDONGLE_4G_USER_NAME,
+    rn.SMARTLOAD_SERIAL_NUMBER,
     rn.SMARTLOGGER_EQUIPMENT_SERIAL_NUMBER_ESN,
     rn.STORAGE_UNIT_1_BATTERY_PACK_1_SERIAL_NUMBER,
     rn.STORAGE_UNIT_1_BATTERY_PACK_2_SERIAL_NUMBER,
@@ -42,6 +48,80 @@ TO_REDACT = {
     rn.STORAGE_UNIT_2_SERIAL_NUMBER,
     "storage_unit_2_battery_pack_4_serial_number",
 }
+
+
+def _register_address(register_name: RegisterName) -> int | None:
+    """Return the Modbus register address for diagnostics, or None if unknown."""
+    reg_def = REGISTERS.get(register_name)
+    return reg_def.register if reg_def is not None else None
+
+
+def _collect_coordinator_diagnostics(
+    dd: HuaweiSolarDeviceData,
+) -> dict[str, Any]:
+    """Summarize rejected registers, batch splits, and failed coordinators for a device."""
+    coordinators: list[
+        tuple[
+            str,
+            HuaweiSolarUpdateCoordinator | HuaweiSolarOptimizerUpdateCoordinator | None,
+        ]
+    ] = [
+        ("main", dd.update_coordinator),
+        ("config", dd.configuration_update_coordinator),
+    ]
+    if isinstance(dd, HuaweiSolarInverterData):
+        coordinators.extend(
+            [
+                ("power_meter", dd.power_meter_update_coordinator),
+                ("battery", dd.energy_storage_update_coordinator),
+                ("optimizer", dd.optimizer_update_coordinator),
+            ]
+        )
+
+    rejected_registers: dict[str, list[dict[str, Any]]] = {}
+    batch_splits: dict[str, list[dict[str, Any]]] = {}
+    failed_coordinators: list[str] = []
+
+    for label, coordinator in coordinators:
+        if coordinator is None:
+            continue
+        if not coordinator.last_update_success:
+            failed_coordinators.append(label)
+        if isinstance(coordinator, HuaweiSolarUpdateCoordinator):
+            if coordinator.rejected_registers:
+                rejected_registers[label] = [
+                    {
+                        "register": str(reg),
+                        "address": _register_address(reg),
+                        "exception_code": (
+                            f"0x{code:02x}" if code is not None else None
+                        ),
+                    }
+                    for reg, code in sorted(
+                        coordinator.rejected_registers.items(),
+                        key=lambda item: (
+                            _register_address(item[0]) or -1,
+                            str(item[0]),
+                        ),
+                    )
+                ]
+            if coordinator.split_after:
+                batch_splits[label] = [
+                    {
+                        "after_register": str(reg),
+                        "address": _register_address(reg),
+                    }
+                    for reg in coordinator.split_after
+                ]
+
+    info: dict[str, Any] = {}
+    if rejected_registers:
+        info["rejected_registers"] = rejected_registers
+    if batch_splits:
+        info["batch_splits"] = batch_splits
+    if failed_coordinators:
+        info["failed_coordinators"] = failed_coordinators
+    return info
 
 
 async def async_get_config_entry_diagnostics(
@@ -112,6 +192,10 @@ async def async_get_config_entry_diagnostics(
                 "_type": type(dd.device).__name__,
                 "model_name": dd.device.model_name,
             }
+
+        diagnostics_data[f"device_{dd.device.client.unit_id}"].update(
+            _collect_coordinator_diagnostics(dd)
+        )
 
         diagnostics_data[f"device_{dd.device.client.unit_id}_data"] = (
             dd.update_coordinator.data

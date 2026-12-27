@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import AsyncMock
 
 from homeassistant.core import HomeAssistant
-from huawei_solar import Result, register_names as rn, register_values as rv
+from huawei_solar import (
+    ReadException,
+    Result,
+    register_names as rn,
+    register_values as rv,
+)
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 from pytest_homeassistant.typing import ClientSessionGenerator
 from syrupy.assertion import SnapshotAssertion
@@ -129,3 +135,86 @@ async def test_diagnostics_emma_and_sdongle(
     assert diagnostics == snapshot(
         exclude=props("created_at", "modified_at", "id", "device_id", "config_entry_id")
     )
+
+
+async def test_diagnostics_includes_rejected_registers_splits_and_failures(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """Diagnostics expose quarantined registers (with address & code), splits, and failed coordinators."""
+    device = make_sun2000_device(
+        unit_id=1,
+        serial_number="SECRET_INV_SN_456",
+        registers={
+            rn.DEVICE_STATUS: Result("On-grid", None),
+            rn.ACTIVE_POWER: Result(3000, "W"),
+            rn.INPUT_POWER: Result(3100, "W"),
+        },
+    )
+    entry = make_config_entry(
+        unique_id="SECRET_INV_SN_456",
+        enable_parameter_configuration=True,
+    )
+    await setup_integration(hass, entry, device)
+
+    inv_data = entry.runtime_data[0]
+    config_coord = inv_data.configuration_update_coordinator
+    assert config_coord is not None
+
+    # Simulate a rejected register (0x03) on config coordinator and a gap split on main coordinator
+    async def _config_batch(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if rn.ACTIVE_POWER_LIMITATION_MODE in names:
+            raise ReadException("rejected", modbus_exception_code=0x03)
+        return {name: Result(1, None) for name in names}
+
+    async def _main_batch(
+        names: list[rn.RegisterName],
+    ) -> dict[rn.RegisterName, Result[Any]]:
+        if rn.INPUT_POWER in names and rn.ACTIVE_POWER in names:
+            raise ReadException("gap", modbus_exception_code=0x02)
+        return {name: Result(100, "W") for name in names}
+
+    unsub_cfg_good = config_coord.async_add_listener(
+        lambda: None, {"register_names": [rn.ACTIVE_POWER_PERCENTAGE_DERATING]}
+    )
+    unsub_cfg_bad = config_coord.async_add_listener(
+        lambda: None, {"register_names": [rn.ACTIVE_POWER_LIMITATION_MODE]}
+    )
+    try:
+        device.batch_update = AsyncMock(side_effect=_config_batch)  # type: ignore[method-assign]
+        await config_coord._async_update_data()
+
+        device.batch_update = AsyncMock(side_effect=_main_batch)  # type: ignore[method-assign]
+        await inv_data.update_coordinator._async_update_data()
+
+        # Also mark config coordinator failed to check failed_coordinators reporting
+        config_coord.last_update_success = False
+
+        diagnostics: dict[str, Any] = await get_diagnostics_for_config_entry(
+            hass, hass_client, entry
+        )
+    finally:
+        unsub_cfg_good()
+        unsub_cfg_bad()
+
+    dev_diag = diagnostics["device_1"]
+    assert dev_diag["rejected_registers"] == {
+        "config": [
+            {
+                "register": rn.ACTIVE_POWER_LIMITATION_MODE,
+                "address": 47419,
+                "exception_code": "0x03",
+            }
+        ]
+    }
+    assert dev_diag["batch_splits"] == {
+        "main": [
+            {
+                "after_register": rn.DAY_ACTIVE_POWER_PEAK,
+                "address": 32078,
+            }
+        ]
+    }
+    assert dev_diag["failed_coordinators"] == ["config"]
