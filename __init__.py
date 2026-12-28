@@ -44,14 +44,13 @@ from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_SLAVE_IDS,
+    CONF_UPDATE_INTERVAL,
+    DEFAULT_UPDATE_INTERVAL,
     CONFIGURATION_UPDATE_INTERVAL,
     DATA_DEVICE_DATAS,
     DEFAULT_BAUDRATE,
     DOMAIN,
-    ENERGY_STORAGE_UPDATE_INTERVAL,
-    INVERTER_UPDATE_INTERVAL,
     OPTIMIZER_UPDATE_INTERVAL,
-    POWER_METER_UPDATE_INTERVAL,
     SUB_DEVICE_RETRY_INTERVAL,
 )
 from .services import async_setup_services
@@ -357,6 +356,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
             await primary_device.stop()
         raise
 
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_setup_services(hass, entry)
 
@@ -397,6 +397,11 @@ def _async_track_skipped_sub_devices(
             cancel_on_shutdown=True,
         )
     )
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload the entry when options (polling interval) change."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(
@@ -490,7 +495,7 @@ async def _setup_inverter_device_data(
         _LOGGER,
         device=device,
         name=f"{device.serial_number}_data_update_coordinator",
-        update_interval=INVERTER_UPDATE_INTERVAL,
+        update_interval=timedelta(seconds=entry.options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)),
     )
 
     # Add power meter device if a power meter is detected
@@ -507,7 +512,7 @@ async def _setup_inverter_device_data(
             _LOGGER,
             device=device,
             name=f"{device.serial_number}_power_meter_data_update_coordinator",
-            update_interval=POWER_METER_UPDATE_INTERVAL,
+            update_interval=timedelta(seconds=entry.options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)),
         )
     else:
         power_meter_device_info = None
@@ -530,7 +535,7 @@ async def _setup_inverter_device_data(
             _LOGGER,
             device=device,
             name=f"{device.serial_number}_battery_data_update_coordinator",
-            update_interval=ENERGY_STORAGE_UPDATE_INTERVAL,
+            update_interval=timedelta(seconds=entry.options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)),
         )
     else:
         battery_device_info = None
@@ -729,7 +734,7 @@ async def _setup_device_data(
         _LOGGER,
         device=device,
         name=f"{device.serial_number}_data_update_coordinator",
-        update_interval=INVERTER_UPDATE_INTERVAL,
+        update_interval=timedelta(seconds=entry.options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)),
     )
 
     if entry.data.get(CONF_ENABLE_PARAMETER_CONFIGURATION, False):

@@ -1,4 +1,17 @@
 {
+    "options": {
+        "step": {
+            "init": {
+                "title": "Huawei Solar options",
+                "data": {
+                    "update_interval": "Polling interval (seconds)"
+                },
+                "data_description": {
+                    "update_interval": "How often inverter, power meter and battery data are polled. Lower values increase Modbus traffic; the SDongle can react slowly."
+                }
+            }
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "Device is already configured",
