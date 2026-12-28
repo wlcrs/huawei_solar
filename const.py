@@ -21,9 +21,6 @@ MAX_UPDATE_INTERVAL = 300
 DATA_DEVICE_DATAS = "device_datas"
 DATA_UPDATE_COORDINATORS = "update_coordinators"
 
-INVERTER_UPDATE_INTERVAL = timedelta(seconds=30)
-POWER_METER_UPDATE_INTERVAL = timedelta(seconds=30)
-ENERGY_STORAGE_UPDATE_INTERVAL = timedelta(seconds=30)
 # configuration can only change when edited through FusionSolar web or app
 CONFIGURATION_UPDATE_INTERVAL = timedelta(minutes=15)
 # optimizer data is only refreshed every 5 minutes by the inverter.
