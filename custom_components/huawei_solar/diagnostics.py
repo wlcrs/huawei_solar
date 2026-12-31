@@ -7,11 +7,13 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_PASSWORD, CONF_UNIQUE_ID, CONF_USERNAME
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.util import slugify
 
 from huawei_solar import RegisterName, register_names as rn
 from huawei_solar.registers import REGISTERS
 
+from .const import DOMAIN
 from .types import (
     HuaweiSolarConfigEntry,
     HuaweiSolarDeviceData,
@@ -119,20 +121,42 @@ def _collect_coordinator_diagnostics(
     return info
 
 
+def _collect_entity_diagnostics(
+    hass: HomeAssistant, entry: HuaweiSolarConfigEntry
+) -> dict[str, Any]:
+    """Return the registry entries of all entities, without serial numbers in their IDs."""
+    # Optimizer devices are named after their serial number, which Home Assistant then
+    # uses in the entity IDs. Number them, so entities of one optimizer stay recognizable.
+    # The device registry is used because it is also available when the setup failed.
+    serial_numbers = [
+        slugify(device.name)
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(hass), entry.entry_id
+        )
+        if device.name and (DOMAIN, device.name) in device.identifiers
+    ]
+
+    entities: dict[str, Any] = {}
+    for entity_entry in er.async_entries_for_config_entry(
+        er.async_get(hass), entry.entry_id
+    ):
+        entity_id = entity_entry.entity_id
+        for index, serial_number in enumerate(serial_numbers, start=1):
+            entity_id = entity_id.replace(serial_number, f"redacted_{index}")
+        entities[entity_id] = {**entity_entry.extended_dict, "entity_id": entity_id}
+    return entities
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: HuaweiSolarConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    device_datas: list[HuaweiSolarDeviceData] = entry.runtime_data
+    # runtime_data is only set once the setup got far enough
+    device_datas: list[HuaweiSolarDeviceData] = getattr(entry, "runtime_data", [])
 
     diagnostics_data: dict[str, Any] = {
         "config_entry_data": dict(entry.data),
-        "entities": {
-            entity_entry.entity_id: entity_entry.extended_dict
-            for entity_entry in er.async_entries_for_config_entry(
-                er.async_get(hass), entry.entry_id
-            )
-        },
+        "entities": _collect_entity_diagnostics(hass, entry),
     }
     for dd in device_datas:
         diagnostics_data[f"device_{dd.device.client.unit_id}"] = {

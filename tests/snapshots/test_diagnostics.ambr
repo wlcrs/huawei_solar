@@ -6563,331 +6563,6 @@
         'translation_key': 'yearly_yield_energy',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.opt00000001_alarm': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': None,
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': 'diagnostic',
-        'entity_id': 'sensor.opt00000001_alarm',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-        }),
-        'original_device_class': None,
-        'original_icon': None,
-        'original_name': 'Alarm',
-        'platform': 'huawei_solar',
-        'translation_key': 'alarm',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_input_current': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_input_current',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 2,
-          }),
-        }),
-        'original_device_class': 'current',
-        'original_icon': None,
-        'original_name': 'Input current',
-        'platform': 'huawei_solar',
-        'translation_key': 'input_current',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_input_voltage': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_input_voltage',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 0,
-          }),
-        }),
-        'original_device_class': 'voltage',
-        'original_icon': None,
-        'original_name': 'Input voltage',
-        'platform': 'huawei_solar',
-        'translation_key': 'input_voltage',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_output_current': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_output_current',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 2,
-          }),
-        }),
-        'original_device_class': 'current',
-        'original_icon': None,
-        'original_name': 'Output current',
-        'platform': 'huawei_solar',
-        'translation_key': 'output_current',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_output_power': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_output_power',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 0,
-          }),
-        }),
-        'original_device_class': 'power',
-        'original_icon': None,
-        'original_name': 'Output power',
-        'platform': 'huawei_solar',
-        'translation_key': 'output_power',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_output_voltage': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_output_voltage',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 0,
-          }),
-        }),
-        'original_device_class': 'voltage',
-        'original_icon': None,
-        'original_name': 'Output voltage',
-        'platform': 'huawei_solar',
-        'translation_key': 'output_voltage',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_running_status': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'options': list([
-            'offline',
-            'standby',
-            'faulty',
-            'running',
-            'power_off',
-          ]),
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': 'diagnostic',
-        'entity_id': 'sensor.opt00000001_running_status',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-        }),
-        'original_device_class': 'enum',
-        'original_icon': None,
-        'original_name': 'Running status',
-        'platform': 'huawei_solar',
-        'translation_key': 'running_status',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_temperature': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_temperature',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 1,
-          }),
-        }),
-        'original_device_class': 'temperature',
-        'original_icon': None,
-        'original_name': 'Temperature',
-        'platform': 'huawei_solar',
-        'translation_key': 'temperature',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_total_energy': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'total',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': None,
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_total_energy',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-          'sensor': dict({
-            'suggested_display_precision': 2,
-          }),
-        }),
-        'original_device_class': 'energy',
-        'original_icon': None,
-        'original_name': 'Total energy',
-        'platform': 'huawei_solar',
-        'translation_key': 'accumulated_energy_yield',
-        'unique_id': '**REDACTED**',
-      }),
-      'sensor.opt00000001_voltage_to_ground': dict({
-        'aliases': list([
-          None,
-        ]),
-        'area_id': None,
-        'capabilities': dict({
-          'state_class': 'measurement',
-        }),
-        'categories': dict({
-        }),
-        'config_subentry_id': None,
-        'device_class': None,
-        'disabled_by': 'integration',
-        'entity_category': None,
-        'entity_id': 'sensor.opt00000001_voltage_to_ground',
-        'hidden_by': None,
-        'icon': None,
-        'labels': list([
-        ]),
-        'name': None,
-        'next_name_part': 'device',
-        'options': dict({
-        }),
-        'original_device_class': 'voltage',
-        'original_icon': None,
-        'original_name': 'Voltage to ground',
-        'platform': 'huawei_solar',
-        'translation_key': 'voltage_to_ground',
-        'unique_id': '**REDACTED**',
-      }),
       'sensor.power_meter_a_b_line_voltage': dict({
         'aliases': list([
           None,
@@ -7510,6 +7185,331 @@
         'original_name': 'Reactive power',
         'platform': 'huawei_solar',
         'translation_key': 'power_meter_reactive_power',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_alarm': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.redacted_1_alarm',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': None,
+        'original_name': 'Alarm',
+        'platform': 'huawei_solar',
+        'translation_key': 'alarm',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_input_current': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_input_current',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 2,
+          }),
+        }),
+        'original_device_class': 'current',
+        'original_icon': None,
+        'original_name': 'Input current',
+        'platform': 'huawei_solar',
+        'translation_key': 'input_current',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_input_voltage': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_input_voltage',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 0,
+          }),
+        }),
+        'original_device_class': 'voltage',
+        'original_icon': None,
+        'original_name': 'Input voltage',
+        'platform': 'huawei_solar',
+        'translation_key': 'input_voltage',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_output_current': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_output_current',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 2,
+          }),
+        }),
+        'original_device_class': 'current',
+        'original_icon': None,
+        'original_name': 'Output current',
+        'platform': 'huawei_solar',
+        'translation_key': 'output_current',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_output_power': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_output_power',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 0,
+          }),
+        }),
+        'original_device_class': 'power',
+        'original_icon': None,
+        'original_name': 'Output power',
+        'platform': 'huawei_solar',
+        'translation_key': 'output_power',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_output_voltage': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_output_voltage',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 0,
+          }),
+        }),
+        'original_device_class': 'voltage',
+        'original_icon': None,
+        'original_name': 'Output voltage',
+        'platform': 'huawei_solar',
+        'translation_key': 'output_voltage',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_running_status': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'options': list([
+            'offline',
+            'standby',
+            'faulty',
+            'running',
+            'power_off',
+          ]),
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.redacted_1_running_status',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'enum',
+        'original_icon': None,
+        'original_name': 'Running status',
+        'platform': 'huawei_solar',
+        'translation_key': 'running_status',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_temperature': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_temperature',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 1,
+          }),
+        }),
+        'original_device_class': 'temperature',
+        'original_icon': None,
+        'original_name': 'Temperature',
+        'platform': 'huawei_solar',
+        'translation_key': 'temperature',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_total_energy': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'total',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_total_energy',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+          'sensor': dict({
+            'suggested_display_precision': 2,
+          }),
+        }),
+        'original_device_class': 'energy',
+        'original_icon': None,
+        'original_name': 'Total energy',
+        'platform': 'huawei_solar',
+        'translation_key': 'accumulated_energy_yield',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.redacted_1_voltage_to_ground': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': None,
+        'entity_id': 'sensor.redacted_1_voltage_to_ground',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'voltage',
+        'original_icon': None,
+        'original_name': 'Voltage to ground',
+        'platform': 'huawei_solar',
+        'translation_key': 'voltage_to_ground',
         'unique_id': '**REDACTED**',
       }),
       'switch.batteries_charge_from_grid': dict({
