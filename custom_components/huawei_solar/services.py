@@ -390,8 +390,16 @@ MAXIMUM_FEED_GRID_POWER_PERCENTAGE_SCHEMA = {
 }
 
 
-HUAWEI_LUNA2000_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+&-]\n?){0,14}"
-LG_RESU_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+\.?\d*\n?){0,14}"
+PERIODS_FORMAT_MESSAGE = (
+    "expected one period per line, in the format from the action's description"
+)
+
+# The parsers read one period per line, so every period must end with a line break
+# or be the last one.
+HUAWEI_LUNA2000_TOU_PATTERN = (
+    r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+&-](?:\n|\Z)){0,14}"
+)
+LG_RESU_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+\.?\d*(?:\n|\Z)){0,14}"
 TOU_CHARGE_FLAGS_BY_TOKEN = {
     token: flag for flag, token in TOU_CHARGE_FLAG_TOKENS.items()
 }
@@ -400,7 +408,10 @@ SET_TOU_PERIODS_SCHEMA = DEVICE_SCHEMA.extend(
     {
         vol.Required(DATA_PERIODS): vol.All(
             cv.string,
-            vol.Match(rf"\A({HUAWEI_LUNA2000_TOU_PATTERN}|{LG_RESU_TOU_PATTERN})\Z"),
+            vol.Match(
+                rf"\A({HUAWEI_LUNA2000_TOU_PATTERN}|{LG_RESU_TOU_PATTERN})\Z",
+                msg=PERIODS_FORMAT_MESSAGE,
+            ),
         )
     }
 )
@@ -409,25 +420,29 @@ BATTERY_TOU_PERIODS_SCHEMA = SET_TOU_PERIODS_SCHEMA
 EMMA_TOU_PERIODS_SCHEMA = SET_TOU_PERIODS_SCHEMA
 
 CAPACITY_CONTROL_PERIODS_PATTERN = (
-    r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{1,7}/\d+W\n?){0,14}"
+    r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{1,7}/\d+W(?:\n|\Z)){0,14}"
 )
 
 CAPACITY_CONTROL_PERIODS_SCHEMA = BATTERY_DEVICE_SCHEMA.extend(
     {
         vol.Required(DATA_PERIODS): vol.All(
             cv.string,
-            vol.Match(rf"\A{CAPACITY_CONTROL_PERIODS_PATTERN}\Z"),
+            vol.Match(
+                rf"\A{CAPACITY_CONTROL_PERIODS_PATTERN}\Z", msg=PERIODS_FORMAT_MESSAGE
+            ),
         )
     }
 )
 
-FIXED_CHARGE_PERIODS_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+W\n?){0,10}"
+FIXED_CHARGE_PERIODS_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+W(?:\n|\Z)){0,10}"
 
 FIXED_CHARGE_PERIODS_SCHEMA = BATTERY_DEVICE_SCHEMA.extend(
     {
         vol.Required(DATA_PERIODS): vol.All(
             cv.string,
-            vol.Match(rf"\A{FIXED_CHARGE_PERIODS_PATTERN}\Z"),
+            vol.Match(
+                rf"\A{FIXED_CHARGE_PERIODS_PATTERN}\Z", msg=PERIODS_FORMAT_MESSAGE
+            ),
         )
     }
 )
