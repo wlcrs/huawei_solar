@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import AsyncMock, call
 
 import pytest
+import voluptuous as vol
 from homeassistant.const import ATTR_DATE, ATTR_DEVICE_ID, UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -619,6 +620,71 @@ async def test_tou_capacity_control_and_fixed_charge_period_services(
             {ATTR_DEVICE_ID: luna_bat_id, "periods": "01:00-04:00/3000W"},
             blocking=True,
         )
+
+
+@pytest.mark.parametrize(
+    ("battery_type", "service", "periods"),
+    [
+        (
+            rv.StorageProductModel.HUAWEI_LUNA2000,
+            SERVICE_SET_TOU_PERIODS,
+            ["00:00-06:00/1234567/+", "06:00-12:00/1234567/-"],
+        ),
+        (
+            rv.StorageProductModel.LG_RESU,
+            SERVICE_SET_TOU_PERIODS,
+            ["00:00-06:00/0.10", "06:00-12:00/0.20"],
+        ),
+        (
+            rv.StorageProductModel.HUAWEI_LUNA2000,
+            SERVICE_SET_CAPACITY_CONTROL_PERIODS,
+            ["00:00-06:00/1234567/5000W", "06:00-12:00/1234567/0W"],
+        ),
+        (
+            rv.StorageProductModel.LG_RESU,
+            SERVICE_SET_FIXED_CHARGE_PERIODS,
+            ["00:00-06:00/1000W", "06:00-12:00/500W"],
+        ),
+    ],
+)
+async def test_periods_must_be_on_separate_lines(
+    hass: HomeAssistant,
+    device_registry: dr.DeviceRegistry,
+    battery_type: rv.StorageProductModel,
+    service: str,
+    periods: list[str],
+) -> None:
+    """Periods on one line are rejected with a clear message; a final line break is fine."""
+    device = make_sun2000_device(
+        unit_id=1, battery_1_type=battery_type, supports_capacity_control=True
+    )
+    entry = make_config_entry(enable_parameter_configuration=True)
+    await setup_integration(hass, entry, device)
+    battery_id = _device_id(
+        device_registry,
+        f"{device.serial_number}/connected_energy_storage",
+        entry.entry_id,
+    )
+
+    with pytest.raises(vol.Invalid, match="one period per line"):
+        await hass.services.async_call(
+            DOMAIN,
+            service,
+            {ATTR_DEVICE_ID: battery_id, "periods": "".join(periods)},
+            blocking=True,
+        )
+    as_mock(device.set).assert_not_awaited()
+
+    for text in ("\n".join(periods), "\n".join(periods) + "\n"):
+        as_mock(device.set).reset_mock()
+        await hass.services.async_call(
+            DOMAIN,
+            service,
+            {ATTR_DEVICE_ID: battery_id, "periods": text},
+            blocking=True,
+        )
+        as_mock(device.set).assert_awaited_once()
+        assert len(as_mock(device.set).await_args_list[0].args[1]) == 2
 
 
 async def test_emma_tou_and_capacity_control_periods(
