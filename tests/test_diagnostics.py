@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from huawei_solar import (
+    ConnectionException,
     DecodeError,
     ReadException,
     Result,
@@ -85,10 +88,48 @@ async def test_diagnostics_sun2000_with_battery_meter_and_optimizers(
     assert "device_1_optimizer_data" in diagnostics
     assert "device_1_config_data" in diagnostics
 
+    # Optimizer devices are named after their serial number, so it is part of their entity IDs.
+    assert "opt00000001" not in json.dumps(diagnostics).lower()
+    alarm_entity = diagnostics["entities"]["sensor.redacted_1_alarm"]
+    assert alarm_entity["entity_id"] == "sensor.redacted_1_alarm"
+
     # Snapshot top-level structure excluding volatile entity registry IDs/timestamps
     assert diagnostics == snapshot(
         exclude=props("created_at", "modified_at", "id", "device_id", "config_entry_id")
     )
+
+
+async def test_diagnostics_when_setup_failed(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """Diagnostics stay available, and redacted, when the integration cannot be set up."""
+    sys_info, rt_data = make_default_optimizer_data()
+    device = make_sun2000_device(
+        unit_id=1,
+        has_optimizers=True,
+        optimizer_system_infos=sys_info,
+        optimizer_history_data=rt_data,
+    )
+    entry = make_config_entry()
+    await setup_integration(hass, entry, device)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    with patch(
+        "custom_components.huawei_solar.create_device_instance",
+        new=AsyncMock(side_effect=ConnectionException("cannot connect")),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+    diagnostics: dict[str, Any] = await get_diagnostics_for_config_entry(
+        hass, hass_client, entry
+    )
+
+    assert diagnostics.keys() == {"config_entry_data", "entities"}
+    assert "sensor.redacted_1_alarm" in diagnostics["entities"]
+    assert "opt00000001" not in json.dumps(diagnostics).lower()
 
 
 async def test_diagnostics_emma_and_sdongle(
