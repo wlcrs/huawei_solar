@@ -399,7 +399,9 @@ PERIODS_FORMAT_MESSAGE = (
 HUAWEI_LUNA2000_TOU_PATTERN = (
     r"([0-2]\d:\d\d-[0-2]\d:\d\d/[1-7]{0,7}/[+&-](?:\n|\Z)){0,14}"
 )
-LG_RESU_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+\.?\d*(?:\n|\Z)){0,14}"
+# The decimals are only matched after a dot. With \d+\.?\d* a long run of digits can
+# be split in many ways, which makes a failing match very slow.
+LG_RESU_TOU_PATTERN = r"([0-2]\d:\d\d-[0-2]\d:\d\d/\d+(?:\.\d*)?(?:\n|\Z)){0,14}"
 TOU_CHARGE_FLAGS_BY_TOKEN = {
     token: flag for flag, token in TOU_CHARGE_FLAG_TOKENS.items()
 }

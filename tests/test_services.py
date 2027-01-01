@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import time
 from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import AsyncMock, call
@@ -51,6 +53,10 @@ from custom_components.huawei_solar.const import (
     SERVICE_SET_TOU_PERIODS,
     SERVICE_SET_ZERO_POWER_GRID_CONNECTION,
     SERVICE_STOP_FORCIBLE_CHARGE,
+)
+from custom_components.huawei_solar.services import (
+    LG_RESU_TOU_PATTERN,
+    SET_TOU_PERIODS_SCHEMA,
 )
 
 from .conftest import (
@@ -685,6 +691,35 @@ async def test_periods_must_be_on_separate_lines(
         )
         as_mock(device.set).assert_awaited_once()
         assert len(as_mock(device.set).await_args_list[0].args[1]) == 2
+
+
+@pytest.mark.parametrize(
+    ("price", "valid"),
+    [
+        ("0", True),
+        ("12", True),
+        ("12.", True),
+        ("0.25", True),
+        ("", False),
+        (".25", False),
+        ("1.2.3", False),
+        ("0.25x", False),
+    ],
+)
+def test_lg_resu_tou_price_format(price: str, valid: bool) -> None:
+    """The price is a number with optional decimals."""
+    match = re.fullmatch(LG_RESU_TOU_PATTERN, f"00:00-06:00/{price}")
+    assert (match is not None) is valid
+
+
+def test_long_tou_price_is_rejected_quickly() -> None:
+    """A long run of digits must not block the event loop."""
+    data = {ATTR_DEVICE_ID: "device", "periods": f"00:00-06:00/{'1' * 20_000}x"}
+
+    start = time.perf_counter()
+    with pytest.raises(vol.Invalid, match="one period per line"):
+        SET_TOU_PERIODS_SCHEMA(data)
+    assert time.perf_counter() - start < 1
 
 
 async def test_emma_tou_and_capacity_control_periods(
