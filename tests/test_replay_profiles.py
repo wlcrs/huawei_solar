@@ -25,11 +25,6 @@ from huawei_solar.modbus_client import AsyncHuaweiSolarClient
 from huawei_solar.registers import REGISTERS
 
 from custom_components.huawei_solar.const import DOMAIN
-from custom_components.huawei_solar.registers import (
-    PHASE_A_ACTIVE_POWER_PERCENTAGE,
-    PHASE_B_ACTIVE_POWER_PERCENTAGE,
-    PHASE_C_ACTIVE_POWER_PERCENTAGE,
-)
 from custom_components.huawei_solar.types import HuaweiSolarInverterData
 
 from .conftest import make_config_entry
@@ -286,9 +281,9 @@ async def test_replay_phase_active_power_percentage(
             "sensor", DOMAIN, f"TESTSN01_{register_name}", config_entry=entry
         ).entity_id
         for register_name in (
-            PHASE_A_ACTIVE_POWER_PERCENTAGE,
-            PHASE_B_ACTIVE_POWER_PERCENTAGE,
-            PHASE_C_ACTIVE_POWER_PERCENTAGE,
+            rn.PHASE_A_ACTIVE_POWER_PERCENTAGE,
+            rn.PHASE_B_ACTIVE_POWER_PERCENTAGE,
+            rn.PHASE_C_ACTIVE_POWER_PERCENTAGE,
         )
     ]
 
@@ -324,8 +319,8 @@ async def test_replay_phase_active_power_percentage(
 def test_phase_active_power_percentage_registers_are_read_only() -> None:
     """The inverter accepts writes to these registers, the integration must not."""
     for register_name in (
-        PHASE_A_ACTIVE_POWER_PERCENTAGE,
-        PHASE_B_ACTIVE_POWER_PERCENTAGE,
-        PHASE_C_ACTIVE_POWER_PERCENTAGE,
+        rn.PHASE_A_ACTIVE_POWER_PERCENTAGE,
+        rn.PHASE_B_ACTIVE_POWER_PERCENTAGE,
+        rn.PHASE_C_ACTIVE_POWER_PERCENTAGE,
     ):
         assert not REGISTERS[register_name].writeable
