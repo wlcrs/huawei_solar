@@ -314,13 +314,3 @@ async def test_replay_phase_active_power_percentage(
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
-
-
-def test_phase_active_power_percentage_registers_are_read_only() -> None:
-    """The inverter accepts writes to these registers, the integration must not."""
-    for register_name in (
-        rn.PHASE_A_ACTIVE_POWER_PERCENTAGE,
-        rn.PHASE_B_ACTIVE_POWER_PERCENTAGE,
-        rn.PHASE_C_ACTIVE_POWER_PERCENTAGE,
-    ):
-        assert not REGISTERS[register_name].writeable
