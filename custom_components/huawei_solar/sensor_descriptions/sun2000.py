@@ -18,6 +18,11 @@ from homeassistant.const import (
 from huawei_solar import register_names as rn, register_values as rv
 from huawei_solar.files import OptimizerRunningStatus
 
+from ..registers import (
+    PHASE_A_ACTIVE_POWER_PERCENTAGE,
+    PHASE_B_ACTIVE_POWER_PERCENTAGE,
+    PHASE_C_ACTIVE_POWER_PERCENTAGE,
+)
 from .types import BatteryTemplateEntityDescription, HuaweiSolarSensorEntityDescription
 
 INVERTER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
@@ -285,6 +290,26 @@ INVERTER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
         key=f"{rn.STATE_3}#1",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_conversion_function=lambda value: value[1],
+    ),
+    # Documented by Huawei for the MAP0 series (V200R024C00 and later), only tested
+    # on a SUN2000-5K-MAP0. Disabled by default.
+    HuaweiSolarSensorEntityDescription(
+        key=PHASE_A_ACTIVE_POWER_PERCENTAGE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=PHASE_B_ACTIVE_POWER_PERCENTAGE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=PHASE_C_ACTIVE_POWER_PERCENTAGE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
 )
 

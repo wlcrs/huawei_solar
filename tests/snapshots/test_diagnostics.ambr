@@ -5981,6 +5981,36 @@
         'translation_key': 'nb_online_optimizers',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_phase_a_active_power_percentage': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': None,
+        'entity_id': 'sensor.inverter_phase_a_active_power_percentage',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': None,
+        'original_name': 'Phase A active power percentage',
+        'platform': 'huawei_solar',
+        'translation_key': 'phase_a_active_power_percentage',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_phase_a_current': dict({
         'aliases': list([
           None,
@@ -6041,6 +6071,36 @@
         'translation_key': 'phase_a_voltage',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_phase_b_active_power_percentage': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': None,
+        'entity_id': 'sensor.inverter_phase_b_active_power_percentage',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': None,
+        'original_name': 'Phase B active power percentage',
+        'platform': 'huawei_solar',
+        'translation_key': 'phase_b_active_power_percentage',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_phase_b_current': dict({
         'aliases': list([
           None,
@@ -6099,6 +6159,36 @@
         'original_name': 'Phase B voltage',
         'platform': 'huawei_solar',
         'translation_key': 'phase_b_voltage',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_phase_c_active_power_percentage': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'state_class': 'measurement',
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': None,
+        'entity_id': 'sensor.inverter_phase_c_active_power_percentage',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': None,
+        'original_name': 'Phase C active power percentage',
+        'platform': 'huawei_solar',
+        'translation_key': 'phase_c_active_power_percentage',
         'unique_id': '**REDACTED**',
       }),
       'sensor.inverter_phase_c_current': dict({
