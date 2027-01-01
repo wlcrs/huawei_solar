@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from homeassistant.components.number import (
     ATTR_VALUE,
     DOMAIN as NUMBER_DOMAIN,
@@ -244,3 +245,72 @@ async def test_replay_emma_and_sun2000_6k_map0_with_11_optimizers_from_issue_141
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert not transport.is_open()
+
+
+@pytest.mark.parametrize(
+    ("raw_values", "expected_states"),
+    [
+        ([20000, 20000, 20000], ["200.0", "200.0", "200.0"]),
+        ([1455, 111, 599], ["14.55", "1.11", "5.99"]),
+        ([0xFFFF, 0, 10000], ["-0.01", "0.0", "100.0"]),
+        # Not seeded: the inverter rejects the registers with IllegalDataAddress
+        (None, ["unavailable", "unavailable", "unavailable"]),
+    ],
+)
+async def test_replay_phase_active_power_percentage(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    raw_values: list[int] | None,
+    expected_states: list[str],
+) -> None:
+    """Enabled phase percentages are decoded, and do no harm when unsupported."""
+    transport = ReplayTransport.from_file(
+        FIXTURES_DIR / "sun2000_8ktl_m1_optimizers_issue_1384.json"
+    )
+    if raw_values is not None:
+        transport.seed_registers(1, 45235, raw_values)
+    client = AsyncHuaweiSolarClient(transport, unit_id=1)
+    entry = make_config_entry(
+        unique_id="TESTSN01", title="SUN2000-8KTL-M1", slave_ids=[1]
+    )
+    entry.add_to_hass(hass)
+
+    # These sensors are disabled by default: register them as enabled by the user
+    entity_ids = [
+        entity_registry.async_get_or_create(
+            "sensor", DOMAIN, f"TESTSN01_{register_name}", config_entry=entry
+        ).entity_id
+        for register_name in (
+            rn.PHASE_A_ACTIVE_POWER_PERCENTAGE,
+            rn.PHASE_B_ACTIVE_POWER_PERCENTAGE,
+            rn.PHASE_C_ACTIVE_POWER_PERCENTAGE,
+        )
+    ]
+
+    with patch(
+        "custom_components.huawei_solar.create_tcp_client",
+        return_value=client,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+
+    coordinator = entry.runtime_data[0].update_coordinator
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    states = [hass.states.get(entity_id) for entity_id in entity_ids]
+    assert [state.state for state in states if state] == expected_states
+
+    # The other inverter sensors keep working either way
+    assert coordinator.last_update_success
+    active_power_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"TESTSN01_{rn.ACTIVE_POWER}"
+    )
+    assert active_power_id is not None
+    active_power_state = hass.states.get(active_power_id)
+    assert active_power_state is not None
+    assert float(active_power_state.state) >= 0.0
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

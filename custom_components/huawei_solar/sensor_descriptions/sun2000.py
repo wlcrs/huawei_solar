@@ -286,6 +286,26 @@ INVERTER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_conversion_function=lambda value: value[1],
     ),
+    # Documented by Huawei for the MAP0 series (V200R024C00 and later), only tested
+    # on a SUN2000-5K-MAP0. Disabled by default.
+    HuaweiSolarSensorEntityDescription(
+        key=rn.PHASE_A_ACTIVE_POWER_PERCENTAGE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.PHASE_B_ACTIVE_POWER_PERCENTAGE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.PHASE_C_ACTIVE_POWER_PERCENTAGE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
 )
 
 OPTIMIZER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
